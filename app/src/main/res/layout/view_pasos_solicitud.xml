@@ -3,14 +3,16 @@
      Los colores e íconos de cada estado los pone PasosSolicitudView. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="44dp"
+    android:layout_height="wrap_content"
+        android:minHeight="44dp"
     android:orientation="horizontal">
 
     <LinearLayout style="@style/Widget.Miarriendo.PasoSolicitud">
 
         <ImageView
             android:id="@+id/paso1"
-            style="@style/Widget.Miarriendo.PasoSolicitud.Circulo" />
+            style="@style/Widget.Miarriendo.PasoSolicitud.Circulo"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:id="@+id/tv_paso1"
@@ -26,7 +28,8 @@
 
         <ImageView
             android:id="@+id/paso2"
-            style="@style/Widget.Miarriendo.PasoSolicitud.Circulo" />
+            style="@style/Widget.Miarriendo.PasoSolicitud.Circulo"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:id="@+id/tv_paso2"
@@ -42,7 +45,8 @@
 
         <ImageView
             android:id="@+id/paso3"
-            style="@style/Widget.Miarriendo.PasoSolicitud.Circulo" />
+            style="@style/Widget.Miarriendo.PasoSolicitud.Circulo"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:id="@+id/tv_paso3"

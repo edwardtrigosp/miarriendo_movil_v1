@@ -140,7 +140,6 @@
     <string name="contract_download_pdf">Descargar en PDF</string>
     <string name="contract_pdf_title">Resumen del contrato de arriendo</string>
     <string name="contract_pdf_generated">Generado en miarriendo el %1$s</string>
-    <string name="contract_pdf_subject">Resumen del contrato · %1$s</string>
     <string name="contract_pdf_disclaimer">Este documento resume las condiciones registradas en miarriendo. No reemplaza el contrato firmado entre el propietario y el inquilino.</string>
     <string name="contract_pdf_error">No se pudo crear el PDF: %1$s</string>
 
@@ -166,8 +165,6 @@
     <string name="report_privacy">%1$s verá tu reporte en su inicio, en Pendientes.</string>
     <string name="report_privacy_generic">El propietario verá tu reporte en su inicio, en Pendientes.</string>
     <string name="report_send">Enviar reporte</string>
-    <string name="report_sent">Enviamos tu reporte a %1$s</string>
-    <string name="report_sent_generic">Enviamos tu reporte al propietario</string>
     <string name="report_error">No se pudo enviar el reporte: %1$s</string>
 
     <!-- Inquilino / Mis solicitudes (315:7097) -->

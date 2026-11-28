@@ -1,6 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- El diseño solo tiene modo claro: se fuerza el tema claro aunque el teléfono esté en modo oscuro. -->
-    <style name="Base.Theme.Miarriendo" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Claro y oscuro siguen el ajuste del teléfono (valores en values-night). -->
+    <style name="Base.Theme.Miarriendo" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Foco visible con teclado o control remoto -->
+        <item name="colorControlHighlight">@color/resaltado_control</item>
+        <item name="android:colorControlHighlight">@color/resaltado_control</item>
+
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
@@ -35,10 +39,22 @@
 
         <!-- Status bar color. -->
         <item name="android:statusBarColor">@color/md_theme_background</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/barras_claras</item>
     </style>
 
     <style name="Theme.Miarriendo_v1" parent="Base.Theme.Miarriendo" />
+
+    <!-- Splash: el del sistema queda en blanco para que la casa solo aparezca al dibujarse (avd_splash_casa). -->
+    <style name="Theme.Miarriendo.Splash" parent="Theme.Miarriendo_v1">
+        <item name="android:windowSplashScreenBackground">@color/surface_default</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+    <!-- Pantalla "Sin conexión a internet": un diálogo que cubre todo -->
+    <style name="Theme.Miarriendo.SinConexion" parent="Theme.Miarriendo_v1">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 
     <style name="ShapeAppearance.Miarriendo.BottomRounded" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>

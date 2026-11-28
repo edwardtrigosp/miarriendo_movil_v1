@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Módulo / Primeros pasos (446:3618): 3 pasos con su progreso, botón para publicar y TipCard sin cerrar.
+<!-- Módulo / Primeros pasos (446:3618), también la versión del inquilino (682:5456): 3 pasos con su progreso, botón para publicar y TipCard sin cerrar.
      Columna con separación de 16 (spacing/md) y relleno de 24. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,6 +9,7 @@
     android:padding="@dimen/spacing_lg">
 
     <TextView
+        android:id="@+id/tv_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/home_first_steps_title"

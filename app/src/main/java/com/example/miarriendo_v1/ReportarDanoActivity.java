@@ -188,7 +188,8 @@ public class ReportarDanoActivity extends AppCompatActivity {
         if (propiedad == null || categoria() == null || descripcion().isEmpty()) {
             return;
         }
-        btnSend.setEnabled(false);
+        // Estado=Cargando: sigue en morado, solo deja de responder.
+        btnSend.setClickable(false);
         btnSend.setText(R.string.request_sending);
         DatabaseReference ref = FirebaseDatabase.getInstance().getReference("reportes").push();
         ReporteDano r = new ReporteDano();
@@ -206,13 +207,13 @@ public class ReportarDanoActivity extends AppCompatActivity {
         r.creadoEn = System.currentTimeMillis();
         ref.setValue(r)
                 .addOnSuccessListener(v -> {
-                    Toast.makeText(this, propietarioNombre == null ? getString(R.string.report_sent_generic)
-                            : getString(R.string.report_sent, propietarioNombre), Toast.LENGTH_LONG).show();
+                    Avisos.dejar(getString(R.string.snackbar_report_sent));
                     startActivity(new Intent(this, InicioActivity.class)
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    btnSend.setClickable(true);
                     btnSend.setText(R.string.report_send);
                     actualizarBoton();
                     Toast.makeText(this, getString(R.string.report_error, e.getMessage()), Toast.LENGTH_LONG).show();

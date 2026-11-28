@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Icons Outlined "chevron_left" (Figma: Material Symbols Rounded "chevron_left") -->
+<!-- Material Symbols Rounded "chevron_left" (glifo usado en Figma) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-  <path
-      android:fillColor="#1D1B20"
-      android:pathData="M15.41,7.41L14,6l-6,6 6,6 1.41,-1.41L10.83,12l4.58,-4.59z"/>
+    android:viewportWidth="22"
+    android:viewportHeight="22">
+    <group
+        android:translateX="7.883"
+        android:translateY="5.844">
+        <path
+            android:fillColor="@color/text_primary"
+            android:pathData="M2.08542 5.15625L5.75208 8.82292C5.92014 8.99097 6.00417 9.19722 6.00417 9.44167C6.00417 9.67083 5.92014 9.86944 5.75208 10.0375C5.58403 10.2056 5.37778 10.2896 5.13333 10.2896C4.90417 10.2896 4.70555 10.2056 4.5375 10.0375L0.252082 5.75208C0.160416 5.67569 0.0916653 5.58403 0.0458317 5.47708C0.0152764 5.37014 0 5.26319 0 5.15625C0 5.03403 0.0152764 4.92708 0.0458317 4.83542C0.0916653 4.72847 0.160416 4.62917 0.252082 4.5375L4.5375 0.252082C4.70555 0.0840263 4.90417 0 5.13333 0C5.37778 0 5.58403 0.0840263 5.75208 0.252082C5.92014 0.420137 6.00417 0.626389 6.00417 0.870833C6.00417 1.11528 5.92014 1.32153 5.75208 1.48958L2.08542 5.15625Z" />
+    </group>
 </vector>

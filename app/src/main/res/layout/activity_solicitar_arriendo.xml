@@ -63,12 +63,12 @@
 
                 <ImageButton
                     android:id="@+id/btn_menos"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_contador"
                     android:contentDescription="@string/request_people_less"
                     android:foreground="?attr/selectableItemBackgroundBorderless"
-                    android:padding="9dp"
+                    android:padding="13dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_remove"
                     app:tint="@color/text_primary" />
@@ -86,12 +86,12 @@
 
                 <ImageButton
                     android:id="@+id/btn_mas"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_contador"
                     android:contentDescription="@string/request_people_more"
                     android:foreground="?attr/selectableItemBackgroundBorderless"
-                    android:padding="9dp"
+                    android:padding="13dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_add"
                     app:tint="@color/text_primary" />

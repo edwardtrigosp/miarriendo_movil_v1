@@ -19,7 +19,7 @@ import com.google.firebase.database.FirebaseDatabase;
  * Con ESCALA_TEXTO distinto de 1 (-PescalaTexto=2.0) agranda el texto de cada pantalla de la app, para revisar
  * la accesibilidad con letra grande sin tocar los ajustes del teléfono.
  */
-public class AppDebug extends Application {
+public class AppDebug extends MiArriendoApp {
 
     private static final int PUERTO_AUTH = 9199;
     private static final int PUERTO_BASE_DE_DATOS = 9401;
@@ -37,7 +37,7 @@ public class AppDebug extends Application {
     }
 
     /** Antes de crear cada pantalla, multiplica la escala de fuente por ESCALA_TEXTO. */
-    private static final class EscalaTexto implements ActivityLifecycleCallbacks {
+    private static final class EscalaTexto implements Application.ActivityLifecycleCallbacks {
         @Override
         public void onActivityPreCreated(@NonNull Activity activity, @Nullable Bundle estado) {
             Resources recursos = activity.getResources();

@@ -13,7 +13,8 @@
     <ImageView
         style="@style/Widget.Miarriendo.IconCircle"
         android:src="@drawable/ic_build"
-        app:tint="@color/text_secondary" />
+        app:tint="@color/text_secondary"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -27,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
             android:textColor="@color/text_primary"
             tools:text="Fuga en el lavamanos" />

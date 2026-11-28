@@ -29,7 +29,6 @@
     <string name="field_password">Contraseña</string>
     <string name="field_password_hint_login">••••••••</string>
     <string name="field_password_hint_new">Mínimo 8 caracteres</string>
-    <string name="field_password_confirm">Confirmar contraseña</string>
     <string name="field_name">Nombre completo</string>
     <string name="field_name_hint">Ej. María López</string>
     <string name="field_phone">Teléfono (opcional)</string>
@@ -56,7 +55,6 @@
     <string name="error_required">Campo obligatorio</string>
     <string name="error_email">Correo electrónico no válido</string>
     <string name="error_password_length">Mínimo 8 caracteres</string>
-    <string name="error_password_match">Las contraseñas no coinciden</string>
     <string name="error_terms">Debes aceptar los términos y condiciones</string>
     <string name="register_success">Cuenta creada correctamente</string>
     <string name="register_error">Error al guardar tu perfil: %1$s</string>

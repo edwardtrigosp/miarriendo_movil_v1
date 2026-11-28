@@ -19,4 +19,16 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/border_width"
         android:background="@color/border_card" />
+
+    <!-- Módulo / Buscar hogar (fila) -->
+    <include
+        android:id="@+id/fila_buscar"
+        layout="@layout/view_list_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/border_width"
+        android:background="@color/border_card" />
 </LinearLayout>

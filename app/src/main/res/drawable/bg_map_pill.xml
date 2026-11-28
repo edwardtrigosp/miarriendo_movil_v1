@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filtro de precio sobre el mapa (684:5918): píldora blanca; con un precio elegido el código la tiñe de brand/primary -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface_default" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+</ripple>

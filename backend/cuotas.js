@@ -6,6 +6,8 @@ const DIA_MS = 24 * HORA_MS;
 const DESFASE_BOGOTA_MS = 5 * HORA_MS;
 /** Con una cuota que vence en menos de estos días, la propiedad pasa a "pendiente". */
 const DIAS_AVISO = 5;
+/** Sin día de pago definido, la primera cuota vence estos días después de aceptar el arriendo. */
+const DIAS_PLAZO_PRIMERA = 5;
 const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
 function finDelDia(anio, mes, dia) {
@@ -14,16 +16,19 @@ function finDelDia(anio, mes, dia) {
 
 /**
  * Vencimientos mensuales (ms) hasta las 23:59:59 de Bogotá. Con {@code diaDePago} (1 a 28) vencen ese
- * día de cada mes, empezando por el primero que llegue a partir de {@code inicioMs}; sin él, el mismo
- * día en que empieza el arriendo (si el mes no lo tiene, el último día).
+ * día de cada mes, empezando por el primero que llegue a partir de {@code inicioMs}; sin él, la primera
+ * vence {@link DIAS_PLAZO_PRIMERA} días después de empezar y las demás ese mismo día de cada mes (si el
+ * mes no lo tiene, el último día).
  */
 function fechasDeCuotas(inicioMs, cantidad, diaDePago) {
-  const local = new Date(inicioMs - DESFASE_BOGOTA_MS);
+  const conDiaFijo = Number.isInteger(diaDePago) && diaDePago >= 1 && diaDePago <= 28;
+  const plazo = conDiaFijo ? 0 : DIAS_PLAZO_PRIMERA * DIA_MS;
+  const local = new Date(inicioMs + plazo - DESFASE_BOGOTA_MS);
   const anio = local.getUTCFullYear();
   let mes = local.getUTCMonth();
   let dia = local.getUTCDate();
 
-  if (Number.isInteger(diaDePago) && diaDePago >= 1 && diaDePago <= 28) {
+  if (conDiaFijo) {
     if (dia > diaDePago) {
       mes += 1;
     }
@@ -83,4 +88,5 @@ module.exports = {
   comprobanteDe,
   estadoPagoDe,
   DIAS_AVISO,
+  DIAS_PLAZO_PRIMERA,
 };

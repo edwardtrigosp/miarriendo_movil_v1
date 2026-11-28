@@ -1,4 +1,4 @@
 <resources>
-    <!-- Mismo tema que en modo claro: la app no tiene diseño oscuro. -->
+    <!-- El tema es DayNight: los colores oscuros salen de values-night. -->
     <style name="Theme.Miarriendo_v1" parent="Base.Theme.Miarriendo" />
 </resources>

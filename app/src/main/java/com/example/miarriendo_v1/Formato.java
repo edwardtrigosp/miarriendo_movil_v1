@@ -5,10 +5,42 @@ import android.content.Context;
 import java.util.Calendar;
 import java.util.concurrent.TimeUnit;
 
-/** Textos derivados de datos: iniciales, fechas en español y tiempo relativo. */
+/** Textos derivados de datos: iniciales, fechas en español, tiempo relativo, precios cortos y distancias. */
 final class Formato {
 
     private Formato() {
+    }
+
+    /** Pin del mapa: 1.200.000 → "$1,2 M"; 1.000.000 → "$1 M"; 850.000 → "$850 mil". */
+    static String precioCorto(long precio) {
+        long miles = Math.round(precio / 1000.0);
+        if (miles < 1000) {
+            return miles <= 0 ? "$" + precio : "$" + miles + " mil";
+        }
+        return "$" + decimal(Math.round(precio / 100_000.0)) + " M";
+    }
+
+    /** Filtro de precio: 1.200.000 → "$1,2 millones"; 1.000.000 → "$1 millón"; 800.000 → "$800 mil". */
+    static String precioLargo(long precio) {
+        long miles = Math.round(precio / 1000.0);
+        if (miles < 1000) {
+            return "$" + miles + " mil";
+        }
+        long decimas = Math.round(precio / 100_000.0);
+        return "$" + decimal(decimas) + (decimas == 10 ? " millón" : " millones");
+    }
+
+    /** 12 décimas → "1,2"; 10 → "1". */
+    private static String decimal(long decimas) {
+        return decimas % 10 == 0 ? String.valueOf(decimas / 10) : (decimas / 10) + "," + (decimas % 10);
+    }
+
+    /** 640 m → "600 m" (de 100 en 100); 1.520 m → "1,5 km". */
+    static String distancia(double metros) {
+        if (metros < 950) {
+            return Math.max(100, Math.round(metros / 100) * 100) + " m";
+        }
+        return decimal(Math.round(metros / 100)) + " km";
     }
 
     /** "Juan Pérez" → "JP"; "Edward" → "E". */

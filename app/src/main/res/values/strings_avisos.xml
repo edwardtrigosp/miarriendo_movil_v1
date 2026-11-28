@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Snackbar (615:2278) -->
+    <string name="snackbar_view">Ver</string>
+    <string name="snackbar_open">Abrir</string>
+    <string name="snackbar_undo">Deshacer</string>
+    <string name="snackbar_report_solved">Reporte marcado como resuelto</string>
+    <string name="snackbar_report_sent">Reporte enviado al propietario</string>
+    <string name="snackbar_published">Propiedad publicada</string>
+    <string name="snackbar_pdf_saved">PDF guardado en Descargas</string>
+    <string name="snackbar_rental_active">Arriendo activado con %1$s</string>
+    <string name="received_accepting">Aceptando…</string>
+    <string name="contract_pdf_name">Contrato %1$s - %2$s.pdf</string>
+    <string name="contract_pdf_no_viewer">No hay una app para abrir PDF. Está en tu carpeta Descargas.</string>
+
+    <!-- Inicio del inquilino con arriendo -->
+    <string name="home_search_other">Buscar otro hogar en el mapa</string>
+    <string name="home_help_map">Ir al mapa</string>
+    <string name="home_reports_title">Tus reportes</string>
+    <string name="home_report_sent_today">Enviado hoy · %1$s</string>
+    <string name="home_report_sent_yesterday">Enviado ayer · %1$s</string>
+    <string name="home_report_sent_date">Enviado el %1$s · %2$s</string>
+    <string name="home_report_status_sent">Enviado</string>
+    <string name="home_report_status_solved">Resuelto</string>
+
+    <!-- EstadoVacío (623:2551) -->
+    <string name="empty_requests_title">Aún no tienes solicitudes</string>
+    <string name="empty_requests_text">Cuando alguien quiera arrendar una de tus propiedades, aparecerá aquí.</string>
+    <string name="empty_requests_action">Ver mis propiedades</string>
+    <string name="empty_payments_title">Aún no tienes pagos</string>
+    <string name="empty_payments_text">Cuando pagues tu arriendo con Nequi, el comprobante aparecerá aquí.</string>
+    <string name="empty_payments_action">Pagar arriendo</string>
+    <string name="empty_payments_owner_title">Aún no hay pagos</string>
+    <string name="empty_payments_owner_text">Cuando tu inquilino pague con Nequi, el comprobante aparecerá aquí.</string>
+</resources>

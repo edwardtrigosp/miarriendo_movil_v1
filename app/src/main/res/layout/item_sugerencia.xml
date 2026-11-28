@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sugerencia (430:2335), Tono=Claro: tarjeta de 148 con ícono arriba y una acción corta de hasta 2 líneas.
+<!-- Sugerencia (430:2335), Tono=Claro: tarjeta de 148 con ícono arriba y una acción corta (hasta 4 líneas con letra grande).
      No se cierra: desaparece cuando la persona hace la acción. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="148dp"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:layout_marginEnd="@dimen/spacing_xs"
     android:background="@drawable/bg_sugerencia"
     android:foreground="?attr/selectableItemBackground"
@@ -26,8 +26,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
         android:ellipsize="end"
-        android:lines="2"
-        android:maxLines="2"
+        android:minLines="2"
+        android:maxLines="4"
         android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
         android:textColor="@color/text_primary"
         tools:text="@string/home_tip_nequi" />

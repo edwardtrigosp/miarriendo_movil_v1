@@ -33,7 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Miarriendo.BodyMedium.Medium"
             tools:text="Casa Los Mayales" />
 
@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_micro"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall"
             android:textColor="@color/text_secondary"
             tools:text="Calle 20 #12-35, Valledupar" />
@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0"
                 android:ellipsize="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
                 tools:text="$1.200.000 COP/mes" />
 

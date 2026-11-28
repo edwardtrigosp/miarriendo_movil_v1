@@ -438,8 +438,62 @@ async function recalcularTodos({ db }, ahora = Date.now()) {
   return ids.length;
 }
 
+// ---------- Eliminar la cuenta ----------
+
+/** Registros de {@code nodo} donde el usuario es el inquilino o el propietario. */
+async function registrosDe(db, nodo, uid) {
+  const claves = [];
+  for (const campo of ['inquilinoId', 'propietarioId']) {
+    const encontrados = await db.ref(nodo).orderByChild(campo).equalTo(uid).get();
+    encontrados.forEach((hijo) => {
+      claves.push(hijo.key);
+    });
+  }
+  return [...new Set(claves)];
+}
+
+/**
+ * Borra la cuenta: perfil (con su cuenta bancaria), propiedades y sus fotos, solicitudes, reportes y el
+ * usuario de Firebase Auth. Los pagos ("pagos/…") se conservan como soporte. Con un arriendo activo, como
+ * inquilino o como propietario, no se puede.
+ */
+async function eliminarCuenta({ db, auth }, uid) {
+  const comoInquilino = await db.ref('propiedades').orderByChild('inquilinoId').equalTo(uid).get();
+  if (comoInquilino.exists()) {
+    throw new ErrorHttp(409, 'Tienes un arriendo activo. Podrás eliminar tu cuenta cuando termine.');
+  }
+  const propias = await db.ref('propiedades').orderByChild('propietarioId').equalTo(uid).get();
+  const propiedades = [];
+  let arrendada = false;
+  propias.forEach((hijo) => {
+    const p = hijo.val();
+    arrendada = arrendada || Boolean(p.inquilinoId || (p.inquilinoNombre || '').trim());
+    propiedades.push(hijo.key);
+  });
+  if (arrendada) {
+    throw new ErrorHttp(409, 'Tienes propiedades arrendadas. Podrás eliminar tu cuenta cuando terminen esos arriendos.');
+  }
+
+  const cambios = { [`usuarios/${uid}`]: null };
+  for (const id of propiedades) {
+    cambios[`propiedades/${id}`] = null;
+    cambios[`fotos_propiedades/${id}`] = null;
+    cambios[`solicitudes/${id}`] = null;
+  }
+  for (const nodo of ['solicitudes_arriendo', 'reportes']) {
+    for (const id of await registrosDe(db, nodo, uid)) {
+      cambios[`${nodo}/${id}`] = null;
+    }
+  }
+  await db.ref().update(cambios);
+  // El usuario se borra al final: si algo falla antes, puede volver a intentarlo con su sesión.
+  await auth.deleteUser(uid);
+  return { eliminada: true };
+}
+
 module.exports = {
   ErrorHttp,
+  eliminarCuenta,
   aceptarSolicitud,
   obtenerAceptacion,
   iniciarCobroNequi,

@@ -155,17 +155,17 @@ public class CuentaBancariaActivity extends AppCompatActivity {
             return;
         }
 
-        btnSave.setEnabled(false);
+        btnSave.setClickable(false);
         btnSave.setText(R.string.bank_saving);
         refCuenta.setValue(cuenta)
                 .addOnSuccessListener(v -> {
                     guardada = cuenta;
-                    btnSave.setEnabled(true);
+                    btnSave.setClickable(true);
                     btnSave.setText(R.string.bank_save);
                     mostrarGuardada();
                 })
                 .addOnFailureListener(e -> {
-                    btnSave.setEnabled(true);
+                    btnSave.setClickable(true);
                     btnSave.setText(R.string.bank_save);
                     Toast.makeText(this, getString(R.string.bank_save_error, e.getMessage()), Toast.LENGTH_LONG).show();
                 });

@@ -41,7 +41,7 @@ final class ModuloMisPropiedades implements ModuloInicio {
                     new Intent(ctx.activity, PropiedadDetalleActivity.class)
                             .putExtra(PropiedadDetalleActivity.EXTRA_PROPIEDAD_ID, p.id)));
             // El propietario ve su nombre interno, no el título del anuncio.
-            ((TextView) tarjeta.findViewById(R.id.tv_title)).setText(p.nombreParaTarjeta());
+            ((TextView) tarjeta.findViewById(R.id.tv_title)).setText(p.tituloPublico());
             mostrarEstado(tarjeta.findViewById(R.id.tv_status), p, ReglasPago.cuotaActiva(ctx.datos.cuotasDe(p), ahora), ahora);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tarjeta.getLayoutParams();
             lp.topMargin = lista.getChildCount() == 0 ? 0 : separacion;

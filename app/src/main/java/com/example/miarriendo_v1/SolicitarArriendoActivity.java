@@ -134,7 +134,8 @@ public class SolicitarArriendoActivity extends AppCompatActivity {
         if (propiedad == null || dia == null) {
             return;
         }
-        btnSend.setEnabled(false);
+        // Estado=Cargando: sigue en morado, solo deja de responder.
+        btnSend.setClickable(false);
         btnSend.setText(R.string.request_sending);
         DatabaseReference ref = FirebaseDatabase.getInstance().getReference("solicitudes_arriendo").push();
         SolicitudArriendo s = new SolicitudArriendo();
@@ -164,6 +165,7 @@ public class SolicitarArriendoActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(e -> {
                     actualizarBoton();
+                    btnSend.setClickable(true);
                     btnSend.setText(R.string.request_send);
                     Toast.makeText(this, getString(R.string.request_error, e.getMessage()), Toast.LENGTH_LONG).show();
                 });

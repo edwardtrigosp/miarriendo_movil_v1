@@ -7,8 +7,17 @@ const DIA = 24 * 60 * 60 * 1000;
 /** Hora de Bogotá (UTC-5) como milisegundos. */
 const bogota = (anio, mes, dia, hora = 0, min = 0, seg = 0) => Date.UTC(anio, mes - 1, dia, hora + 5, min, seg);
 
+test('sin día de pago, la primera cuota vence 5 días después de aceptar', () => {
+  const fechas = fechasDeCuotas(bogota(2026, 10, 23, 9), 2);
+  assert.deepEqual(fechas, [bogota(2026, 10, 28, 23, 59, 59), bogota(2026, 11, 28, 23, 59, 59)]);
+});
+
+test('el plazo de la primera cuota puede pasar al mes siguiente', () => {
+  assert.equal(fechasDeCuotas(bogota(2026, 12, 29), 1)[0], bogota(2027, 1, 3, 23, 59, 59));
+});
+
 test('las cuotas vencen el mismo día de cada mes a las 23:59:59 de Bogotá', () => {
-  const fechas = fechasDeCuotas(bogota(2026, 10, 11, 9, 30), 3);
+  const fechas = fechasDeCuotas(bogota(2026, 10, 6, 9, 30), 3);
   assert.deepEqual(fechas, [
     bogota(2026, 10, 11, 23, 59, 59),
     bogota(2026, 11, 11, 23, 59, 59),
@@ -17,12 +26,12 @@ test('las cuotas vencen el mismo día de cada mes a las 23:59:59 de Bogotá', ()
 });
 
 test('pasado el año, el calendario sigue en enero', () => {
-  const fechas = fechasDeCuotas(bogota(2026, 12, 15), 2);
+  const fechas = fechasDeCuotas(bogota(2026, 12, 10), 2);
   assert.equal(fechas[1], bogota(2027, 1, 15, 23, 59, 59));
 });
 
 test('si el mes no tiene ese día, vence el último; la fecha no se corre en los meses siguientes', () => {
-  const fechas = fechasDeCuotas(bogota(2027, 1, 31), 4);
+  const fechas = fechasDeCuotas(bogota(2027, 1, 26), 4);
   assert.deepEqual(fechas, [
     bogota(2027, 1, 31, 23, 59, 59),
     bogota(2027, 2, 28, 23, 59, 59),
@@ -32,8 +41,8 @@ test('si el mes no tiene ese día, vence el último; la fecha no se corre en los
 });
 
 test('una hora de madrugada en UTC sigue contando como el día anterior en Bogotá', () => {
-  // 2026-10-12 02:00 UTC = 2026-10-11 21:00 en Bogotá.
-  const fechas = fechasDeCuotas(Date.UTC(2026, 9, 12, 2), 1);
+  // 2026-10-07 02:00 UTC = 2026-10-06 21:00 en Bogotá; 5 días después es el 11.
+  const fechas = fechasDeCuotas(Date.UTC(2026, 9, 7, 2), 1);
   assert.equal(fechas[0], bogota(2026, 10, 11, 23, 59, 59));
 });
 
@@ -71,7 +80,7 @@ test('con día de pago fijo, si todavía no pasó ese día del mes la primera ve
 });
 
 test('un día de pago fuera de 1 a 28 se ignora', () => {
-  const fechas = fechasDeCuotas(bogota(2026, 10, 11), 1, 31);
+  const fechas = fechasDeCuotas(bogota(2026, 10, 6), 1, 31);
   assert.deepEqual(fechas, [bogota(2026, 10, 11, 23, 59, 59)]);
 });
 

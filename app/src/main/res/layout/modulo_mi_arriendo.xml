@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Miarriendo.H3"
             tools:text="Mi arriendo · Noviembre" />
 
@@ -102,7 +102,7 @@
             android:layout_marginStart="@dimen/spacing_sm"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
             android:textColor="@color/text_secondary"
             tools:text="Fecha límite: 5 de noviembre" />

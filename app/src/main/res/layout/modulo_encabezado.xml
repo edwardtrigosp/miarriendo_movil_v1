@@ -24,6 +24,8 @@
             android:background="@drawable/bg_circle_accent_soft"
             android:contentDescription="@string/owner_open_profile"
             android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             tools:text="ML" />
 
         <Space

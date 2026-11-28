@@ -58,7 +58,7 @@ public class PlanDeInicioTest {
     @Test
     public void unaRespondidaViejaNoSeMuestra() {
         assertEquals(null, paraMostrar(solicitud("r", SolicitudArriendo.ESTADO_RECHAZADA, AHORA - 31 * DIA)));
-        assertEquals(Arrays.asList(ENCABEZADO, EXPLORAR_MAPA, PARA_TI),
+        assertEquals(Arrays.asList(ENCABEZADO, PRIMEROS_PASOS_INQUILINO, PARA_TI),
                 plan(INQ, 0, solicitud("r", SolicitudArriendo.ESTADO_RECHAZADA, 0)));
     }
 
@@ -72,18 +72,18 @@ public class PlanDeInicioTest {
 
     @Test
     public void inquilinoSinArriendoNiSolicitud() {
-        assertEquals(Arrays.asList(ENCABEZADO, EXPLORAR_MAPA, PARA_TI), plan(INQ, 0));
+        assertEquals(Arrays.asList(ENCABEZADO, PRIMEROS_PASOS_INQUILINO, PARA_TI), plan(INQ, 0));
     }
 
     @Test
     public void inquilinoSinArriendoConSolicitudVeTuSolicitudEnSegundoLugar() {
-        assertEquals(Arrays.asList(ENCABEZADO, TU_SOLICITUD, EXPLORAR_MAPA, PARA_TI),
+        assertEquals(Arrays.asList(ENCABEZADO, TU_SOLICITUD, PRIMEROS_PASOS_INQUILINO, PARA_TI),
                 plan(INQ, 0, solicitud(SolicitudArriendo.ESTADO_RECHAZADA)));
     }
 
     @Test
     public void inquilinoConArriendoVeAtajosJustoDebajoDelEncabezado() {
-        assertEquals(Arrays.asList(ENCABEZADO, ATAJOS, MI_ARRIENDO, DETALLE_ARRIENDO),
+        assertEquals(Arrays.asList(ENCABEZADO, ATAJOS, MI_ARRIENDO, DETALLE_ARRIENDO, TUS_REPORTES),
                 plan(INQ, 1, solicitud(SolicitudArriendo.ESTADO_ACEPTADA)));
     }
 
@@ -134,7 +134,7 @@ public class PlanDeInicioTest {
     public void listasNulasSeTratanComoVacias() {
         DatosInicio datos = new DatosInicio(INQ, null, null);
         assertEquals(PlanDeInicio.Perfil.INQUILINO_SIN_ARRIENDO, datos.perfil());
-        assertEquals(Arrays.asList(ENCABEZADO, EXPLORAR_MAPA, PARA_TI), PlanDeInicio.modulos(datos));
+        assertEquals(Arrays.asList(ENCABEZADO, PRIMEROS_PASOS_INQUILINO, PARA_TI), PlanDeInicio.modulos(datos));
     }
 
     @Test

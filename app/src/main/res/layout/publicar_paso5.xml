@@ -10,20 +10,15 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="@dimen/spacing_lg"
-        android:paddingTop="@dimen/spacing_md"
+        android:paddingTop="@dimen/spacing_xs"
         android:paddingEnd="@dimen/spacing_lg"
         android:paddingBottom="@dimen/spacing_md">
-        <!-- Header: título H1 + subtítulo (patrón de Ingreso con huella) -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/publish_step5_title"
-            android:textAppearance="@style/TextAppearance.Miarriendo.H1" />
+        <!-- El título y el paso van en el StepperBar de la actividad -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="0dp"
             android:text="@string/publish_step5_subtitle"
             android:textAppearance="@style/TextAppearance.Miarriendo.BodyMedium" />
 
@@ -35,29 +30,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_md"
             android:hint="@string/field_contract_duration"
+            app:placeholderText="@string/duration_choose"
             app:startIconDrawable="@drawable/ic_calendar_today">
 
             <com.google.android.material.textfield.MaterialAutoCompleteTextView
                 android:id="@+id/et_duration"
                 style="@style/Widget.Miarriendo.TextField.EditText"
                 android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/til_deposit"
-            style="@style/Widget.Miarriendo.TextField"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:hint="@string/field_deposit"
-            app:placeholderText="@string/field_deposit_hint"
-            app:startIconDrawable="@drawable/ic_payments">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/et_deposit"
-                style="@style/Widget.Miarriendo.TextField.EditText"
-                android:inputType="number"
-                android:maxLength="13" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout

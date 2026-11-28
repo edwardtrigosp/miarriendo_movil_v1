@@ -7,4 +7,5 @@
     android:scaleType="centerCrop"
     app:shapeAppearanceOverlay="@style/ShapeAppearance.Miarriendo.Rounded16"
     app:strokeColor="@color/border_card"
-    app:strokeWidth="@dimen/border_width" />
+    app:strokeWidth="@dimen/border_width"
+    android:contentDescription="@string/a11y_property_photo" />

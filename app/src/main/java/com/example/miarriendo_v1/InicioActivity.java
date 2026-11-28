@@ -157,6 +157,8 @@ public class InicioActivity extends AppCompatActivity {
                 return new ModuloParaTi();
             case MI_ARRIENDO:
                 return new ModuloMiArriendo();
+            case TUS_REPORTES:
+                return new ModuloTusReportes();
             case DETALLE_ARRIENDO:
                 return new ModuloDetalleArriendo();
             case RECAUDO:
@@ -167,6 +169,8 @@ public class InicioActivity extends AppCompatActivity {
                 return new ModuloMisPropiedades();
             case PRIMEROS_PASOS:
                 return new ModuloPrimerosPasos();
+            case PRIMEROS_PASOS_INQUILINO:
+                return new ModuloPrimerosPasosInquilino();
             default:
                 return null;
         }

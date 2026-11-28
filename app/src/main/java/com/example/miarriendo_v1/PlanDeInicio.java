@@ -20,9 +20,12 @@ final class PlanDeInicio {
         RECAUDO,
         PENDIENTES,
         PRIMEROS_PASOS,
+        /** Primeros pasos del inquilino sin arriendo (682:5456): entrada a Buscar en el mapa. */
+        PRIMEROS_PASOS_INQUILINO,
         EXPLORAR_MAPA,
         PARA_TI,
         DETALLE_ARRIENDO,
+        TUS_REPORTES,
         MIS_PROPIEDADES
     }
 
@@ -51,8 +54,8 @@ final class PlanDeInicio {
                 if (solicitudEnviada) {
                     m.add(Modulo.TU_SOLICITUD);
                 }
-                // Sin Atajos: Explorar en mapa lleva al mapa y Para ti muestra los recién publicados.
-                m.add(Modulo.EXPLORAR_MAPA);
+                // Sin Atajos: Primeros pasos lleva al mapa (Buscar) y Para ti muestra los recién publicados.
+                m.add(Modulo.PRIMEROS_PASOS_INQUILINO);
                 m.add(Modulo.PARA_TI);
                 break;
             case INQUILINO_CON_ARRIENDO:
@@ -60,6 +63,8 @@ final class PlanDeInicio {
                 m.add(Modulo.ATAJOS);
                 m.add(Modulo.MI_ARRIENDO);
                 m.add(Modulo.DETALLE_ARRIENDO);
+                // Se oculta solo si no ha enviado ninguno.
+                m.add(Modulo.TUS_REPORTES);
                 break;
             case PROPIETARIO:
                 m.add(Modulo.ENCABEZADO);

@@ -14,6 +14,8 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.FirebaseDatabase;
 
+import org.json.JSONObject;
+
 /**
  * Figma: Propietario / Perfil (193:387) y confirmación de cierre de sesión (193:514).
  * Con {@link #EXTRA_INQUILINO}: Inquilino / Perfil y configuración (319:5709), sin estadísticas.
@@ -67,6 +69,7 @@ public class PerfilActivity extends AppCompatActivity {
         configurarItem(R.id.item_help, R.drawable.ic_help, R.string.profile_help);
         configurarItem(R.id.item_terms, R.drawable.ic_description, R.string.profile_terms);
         findViewById(R.id.btn_logout).setOnClickListener(v -> confirmarCierreSesion());
+        findViewById(R.id.btn_delete_account).setOnClickListener(v -> confirmarEliminacion());
 
         cargarPerfil(usuario.getUid());
         if (!inquilino) {
@@ -147,6 +150,45 @@ public class PerfilActivity extends AppCompatActivity {
             FirebaseAuth.getInstance().signOut();
         }
         irAlLogin();
+    }
+
+    private void confirmarEliminacion() {
+        Dialogo.nuevo(this)
+                .titulo(R.string.delete_account_title)
+                .mensaje(inquilino ? R.string.delete_account_message_tenant : R.string.delete_account_message_owner)
+                .cancelar(R.string.cancel)
+                .confirmar(R.string.delete_account_confirm, Dialogo.Tono.DESTRUCTIVO, this::eliminarCuenta)
+                .mostrar();
+    }
+
+    /** El servidor borra los datos y el usuario; la app solo cierra la sesión cuando confirma. */
+    private void eliminarCuenta() {
+        TextView boton = findViewById(R.id.btn_delete_account);
+        boton.setClickable(false);
+        boton.setText(R.string.delete_account_deleting);
+        ApiBackend.post(this, "/api/cuenta/eliminar", new JSONObject(), new ApiBackend.Respuesta() {
+            @Override
+            public void ok(JSONObject datos) {
+                new BiometricSession(getApplicationContext()).disable();
+                FirebaseAuth.getInstance().signOut();
+                Toast.makeText(getApplicationContext(), R.string.delete_account_done, Toast.LENGTH_LONG).show();
+                irAlLogin();
+            }
+
+            @Override
+            public void error(int estado, String mensaje) {
+                if (isDestroyed()) {
+                    return;
+                }
+                boton.setClickable(true);
+                boton.setText(R.string.delete_account);
+                Dialogo.nuevo(PerfilActivity.this)
+                        .titulo(R.string.delete_account_failed_title)
+                        .mensaje(mensaje)
+                        .confirmar(R.string.delete_account_failed_ok, Dialogo.Tono.PRINCIPAL, null)
+                        .mostrar();
+            }
+        });
     }
 
     private void irAlLogin() {

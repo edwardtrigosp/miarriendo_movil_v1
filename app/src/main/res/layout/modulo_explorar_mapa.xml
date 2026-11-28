@@ -60,32 +60,6 @@
                 android:layout_height="160dp"
                 android:layout_marginStart="262dp"
                 android:background="@color/map_road" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="52dp"
-                android:layout_marginTop="68dp"
-                android:background="@drawable/bg_map_pin_mini"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="@string/explore_map_pin_a"
-                android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
-                android:textColor="@color/brand_primary"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="212dp"
-                android:layout_marginTop="66dp"
-                android:background="@drawable/bg_map_pin_mini"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="@string/explore_map_pin_b"
-                android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
-                android:textColor="@color/brand_primary"
-                android:textStyle="bold" />
         </FrameLayout>
 
         <!-- Cuerpo (481:2357) -->

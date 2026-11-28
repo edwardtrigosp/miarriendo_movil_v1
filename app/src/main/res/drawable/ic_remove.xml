@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Icons Outlined "remove" (Figma: Material Symbols Rounded "remove") -->
+<!-- Material Symbols Rounded "remove" (glifo usado en Figma) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-  <path
-      android:fillColor="#1D1B20"
-      android:pathData="M19,13H5v-2h14v2z"/>
+    android:viewportWidth="22"
+    android:viewportHeight="22">
+    <group
+        android:translateX="4.95"
+        android:translateY="10.129">
+        <path
+            android:fillColor="@color/text_primary"
+            android:pathData="M0.870883 1.74168C0.626438 1.74168 0.420188 1.65765 0.252132 1.4896C0.0840769 1.32154 4.91142e-05 1.11529 4.91142e-05 0.87085C4.91142e-05 0.626405 0.0840769 0.420155 0.252132 0.252098C0.420188 0.0840425 0.626438 0 0.870883 0H11.2292C11.4737 0 11.6799 0.0840425 11.848 0.252098C12.016 0.420155 12.1 0.626405 12.1 0.87085C12.1 1.11529 12.016 1.32154 11.848 1.4896C11.6799 1.65765 11.4737 1.74168 11.2292 1.74168H0.870883Z" />
+    </group>
 </vector>

@@ -280,7 +280,7 @@ public class LoginActivity extends AppCompatActivity {
     private IndeterminateDrawable crearSpinner() {
         CircularProgressIndicatorSpec spec = new CircularProgressIndicatorSpec(this, null, 0,
                 com.google.android.material.R.style.Widget_Material3_CircularProgressIndicator_ExtraSmall);
-        spec.indicatorColors = new int[]{ContextCompat.getColor(this, R.color.surface_white)};
+        spec.indicatorColors = new int[]{ContextCompat.getColor(this, R.color.brand_on_primary)};
         spec.trackColor = Color.TRANSPARENT;
         return IndeterminateDrawable.createCircularDrawable(this, spec);
     }

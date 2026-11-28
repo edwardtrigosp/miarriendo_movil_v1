@@ -54,7 +54,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:letterSpacing="0.007"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
                     android:textColor="@color/text_primary"
                     tools:text="María López" />
@@ -65,7 +65,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:letterSpacing="0.033"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
                     tools:text="3 personas · sin mascotas" />
             </LinearLayout>
@@ -74,7 +74,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="@dimen/spacing_sm"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -90,7 +90,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="@dimen/spacing_xs"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -100,7 +100,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:letterSpacing="0.007"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
                     android:textColor="@color/text_primary"
                     tools:text="Casa Los Mayales" />
@@ -111,7 +111,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:letterSpacing="0.033"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
                     tools:text="Calle 20 #12-35, Valledupar" />
             </LinearLayout>

@@ -92,7 +92,7 @@
                 android:button="@drawable/check_terms"
                 android:enabled="false"
                 android:minHeight="0dp"
-                android:paddingStart="10dp"
+                android:paddingStart="@dimen/spacing_xs"
                 android:text="@string/nequi_loading_terms"
                 android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall"
                 android:textColor="@color/text_terms" />

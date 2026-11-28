@@ -58,7 +58,7 @@
                     android:layout_gravity="bottom|end"
                     android:layout_margin="@dimen/spacing_sm"
                     android:background="@drawable/bg_photo_counter"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="@dimen/spacing_xs"
                     android:paddingVertical="@dimen/spacing_micro"
                     android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
                     android:textColor="@color/text_primary"

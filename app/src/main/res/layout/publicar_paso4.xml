@@ -10,20 +10,15 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="@dimen/spacing_lg"
-        android:paddingTop="@dimen/spacing_md"
+        android:paddingTop="@dimen/spacing_xs"
         android:paddingEnd="@dimen/spacing_lg"
         android:paddingBottom="@dimen/spacing_md">
-        <!-- Header: título H1 + subtítulo (patrón de Ingreso con huella) -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/publish_step4_title"
-            android:textAppearance="@style/TextAppearance.Miarriendo.H1" />
+        <!-- El título y el paso van en el StepperBar de la actividad -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="0dp"
             android:text="@string/publish_step4_subtitle"
             android:textAppearance="@style/TextAppearance.Miarriendo.BodyMedium" />
 

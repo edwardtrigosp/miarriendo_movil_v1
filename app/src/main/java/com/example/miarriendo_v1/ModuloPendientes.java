@@ -1,5 +1,10 @@
 package com.example.miarriendo_v1;
 
+import java.util.Set;
+import java.util.HashSet;
+import java.util.ArrayList;
+import android.os.Looper;
+import android.os.Handler;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -24,6 +29,13 @@ import java.util.List;
  */
 final class ModuloPendientes implements ModuloInicio {
 
+    /**
+     * Reportes marcados como resueltos que aún se pueden deshacer. La base solo permite pasar de abierto a
+     * resuelto, así que se escribe cuando termina el plazo del aviso.
+     */
+    private static final Set<String> porResolver = new HashSet<>();
+    private static final Handler plazo = new Handler(Looper.getMainLooper());
+
     private View vista;
 
     @Override
@@ -40,7 +52,8 @@ final class ModuloPendientes implements ModuloInicio {
 
     @Override
     public void actualizar(ContextoInicio ctx) {
-        List<PendientesPropietario.Pendiente> todos = ctx.datos.pendientes(System.currentTimeMillis());
+        List<PendientesPropietario.Pendiente> todos = new ArrayList<>(ctx.datos.pendientes(System.currentTimeMillis()));
+        todos.removeIf(x -> x.tipo == PendientesPropietario.Pendiente.Tipo.REPORTE && porResolver.contains(x.reporte.id));
         if (todos.isEmpty()) {
             ctx.ocultar(vista);
             return;
@@ -61,7 +74,7 @@ final class ModuloPendientes implements ModuloInicio {
         vista.findViewById(R.id.btn_see_all).setVisibility(solicitudOculta ? View.VISIBLE : View.GONE);
     }
 
-    private static View fila(ContextoInicio ctx, LinearLayout padre, PendientesPropietario.Pendiente pendiente) {
+    private View fila(ContextoInicio ctx, LinearLayout padre, PendientesPropietario.Pendiente pendiente) {
         Context c = padre.getContext();
         View fila = LayoutInflater.from(c).inflate(R.layout.item_fila_pendiente, padre, false);
         ImageView icono = fila.findViewById(R.id.iv_icon);
@@ -75,7 +88,7 @@ final class ModuloPendientes implements ModuloInicio {
             StatusChipView.aplicar(chip, StatusChipView.Tipo.ERROR, c.getString(R.string.home_pending_overdue_chip));
             titulo.setText(inquilino == null ? c.getString(R.string.home_pending_overdue_title_generic)
                     : c.getString(R.string.home_pending_overdue_title, inquilino));
-            detalle.setText(c.getString(R.string.home_pending_detail, p.nombreParaTarjeta(),
+            detalle.setText(c.getString(R.string.home_pending_detail, p.tituloPublico(),
                     VistasPago.pesos(c, ReglasPago.saldo(pendiente.cuota))));
             fila.setOnClickListener(v -> ModuloRecaudo.abrirPagos(ctx, p));
         } else if (pendiente.tipo == PendientesPropietario.Pendiente.Tipo.REPORTE) {
@@ -87,7 +100,7 @@ final class ModuloPendientes implements ModuloInicio {
             String cuando = Formato.haceCuanto(c, r.creadoEn);
             detalle.setText(c.getString(R.string.home_pending_detail, r.propiedadTitulo,
                     Character.toLowerCase(cuando.charAt(0)) + cuando.substring(1)));
-            fila.setOnClickListener(v -> verReporte(ctx.activity, r));
+            fila.setOnClickListener(v -> verReporte(ctx.activity, r, () -> resolver(ctx, r)));
         } else {
             SolicitudArriendo s = pendiente.solicitud;
             String inquilino = nombre(s.inquilinoNombre);
@@ -106,7 +119,7 @@ final class ModuloPendientes implements ModuloInicio {
 
     /** El nombre completo, como en Figma ("Laura Méndez no ha pagado"); null si no hay. */
     /** El detalle del daño reportado: qué, qué tan urgente, quién y la foto; desde aquí se marca como resuelto. */
-    private static void verReporte(Activity c, ReporteDano r) {
+    private static void verReporte(Activity c, ReporteDano r, Runnable alResolver) {
         String quien = nombre(r.inquilinoNombre);
         String cuando = Formato.haceCuanto(c, r.creadoEn);
         String mensaje = r.descripcion + "\n\n" + c.getString(R.string.home_report_meta,
@@ -117,8 +130,7 @@ final class ModuloPendientes implements ModuloInicio {
                 .titulo(c.getString(R.string.home_report_title, categoria(c, r.categoria), r.propiedadTitulo))
                 .mensaje(mensaje)
                 .cancelar(R.string.home_report_close)
-                .confirmar(R.string.home_report_resolve, Dialogo.Tono.PRINCIPAL, () -> FirebaseDatabase.getInstance()
-                        .getReference("reportes").child(r.id).child("estado").setValue(ReporteDano.ESTADO_RESUELTO));
+                .confirmar(R.string.home_report_resolve, Dialogo.Tono.PRINCIPAL, alResolver);
         Bitmap foto = FotosCodec.desdeBase64(r.foto);
         if (foto != null) {
             ShapeableImageView imagen = new ShapeableImageView(c);
@@ -132,6 +144,21 @@ final class ModuloPendientes implements ModuloInicio {
             dialogo.contenido(imagen);
         }
         dialogo.mostrar();
+    }
+
+    private void resolver(ContextoInicio ctx, ReporteDano r) {
+        Runnable guardar = () -> FirebaseDatabase.getInstance().getReference("reportes").child(r.id).child("estado")
+                .setValue(ReporteDano.ESTADO_RESUELTO)
+                .addOnCompleteListener(t -> porResolver.remove(r.id));
+        porResolver.add(r.id);
+        // Un poco después de que el aviso se cierre, para que "Deshacer" siempre llegue a tiempo.
+        plazo.postDelayed(guardar, Avisos.DURACION_CON_ACCION_MS + 500);
+        Avisos.mostrar(ctx.activity, ctx.activity.getString(R.string.snackbar_report_solved), R.string.snackbar_undo, a -> {
+            plazo.removeCallbacks(guardar);
+            porResolver.remove(r.id);
+            actualizar(ctx);
+        });
+        actualizar(ctx);
     }
 
     static String categoria(Context c, String categoria) {

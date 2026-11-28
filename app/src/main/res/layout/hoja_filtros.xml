@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Hoja de filtros (673:5197). El precio va primero: valor en grande, histograma con el rango de dos topes y
+     atajos. Tipo y habitaciones quedan en "Más filtros". Abajo "Ver N en el mapa" y "Ver en lista".
+     Columna con separación de 20 y relleno 24 (arriba 12). -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_hoja_mapa">
+
+    <LinearLayout
+        android:id="@+id/contenido"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/spacing_lg"
+        android:paddingTop="@dimen/spacing_sm"
+        android:paddingBottom="@dimen/spacing_lg">
+
+        <!-- Asa -->
+        <View
+            android:layout_width="32dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:alpha="0.4"
+            android:background="@drawable/bg_sheet_grip" />
+
+        <!-- Encabezado: ✕ · Filtros · Limpiar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-12dp"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_close"
+                style="@style/Widget.Miarriendo.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/hoja_filtros_close"
+                android:padding="12dp"
+                android:src="@drawable/ic_close"
+                app:tint="@color/text_primary" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_micro"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/hoja_filtros_title"
+                android:textAppearance="@style/TextAppearance.Miarriendo.H3" />
+
+            <TextView
+                android:id="@+id/btn_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="-8dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/spacing_xs"
+                android:text="@string/hoja_filtros_clear"
+                android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
+                android:textColor="@color/brand_primary"
+                android:minHeight="48dp" />
+        </LinearLayout>
+
+        <!-- Precio -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/hoja_filtros_question"
+            android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
+            android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/tv_price_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.Miarriendo.H2"
+            tools:text="Hasta $1.200.000" />
+
+        <!-- Rango de precio: histograma sobre la pista con dos topes -->
+        <com.example.miarriendo_v1.HistogramaPrecios
+            android:id="@+id/histogram"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="@dimen/spacing_sm" />
+
+        <com.google.android.material.slider.RangeSlider
+            android:id="@+id/range"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="-12dp"
+            android:stepSize="50000"
+            android:valueFrom="300000"
+            android:valueTo="3000000"
+            app:haloColor="@color/estado_brand"
+            app:haloRadius="20dp"
+            app:labelBehavior="gone"
+            app:thumbColor="@color/surface_default"
+            app:thumbRadius="12dp"
+            app:thumbStrokeColor="@color/brand_primary"
+            app:thumbStrokeWidth="2dp"
+            app:tickVisible="false"
+            app:trackColorActive="@color/brand_primary"
+            app:trackColorInactive="@color/brand_container"
+            app:trackHeight="4dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/hoja_filtros_min"
+                android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
+                android:textColor="@color/text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/hoja_filtros_max"
+                android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
+                android:textColor="@color/text_secondary" />
+        </LinearLayout>
+
+        <!-- Atajos de precio -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_shortcuts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            app:chipSpacingHorizontal="@dimen/spacing_xs"
+            app:chipSpacingVertical="@dimen/spacing_xs"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_800"
+                style="@style/Widget.Miarriendo.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipMinHeight="48dp"
+                tools:text="Hasta $800 mil" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_1200"
+                style="@style/Widget.Miarriendo.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipMinHeight="48dp"
+                tools:text="Hasta $1,2 millones" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_2000"
+                style="@style/Widget.Miarriendo.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipMinHeight="48dp"
+                tools:text="Hasta $2 millones" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="20dp"
+            android:background="@color/brand_container" />
+
+        <!-- Más filtros (plegado): tipo de vivienda y habitaciones -->
+        <LinearLayout
+            android:id="@+id/btn_more"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/buscar_more_filters"
+                    android:textAppearance="@style/TextAppearance.Miarriendo.BodyMedium" />
+
+                <TextView
+                    android:id="@+id/tv_more_summary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_micro"
+                    android:text="@string/hoja_filtros_more_text"
+                    android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/iv_more"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_expand_more"
+                app:tint="@color/text_secondary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/more_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                android:text="@string/hoja_filtros_type"
+                android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
+                android:textColor="@color/text_secondary" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cg_type"
+                style="@style/Widget.Miarriendo.ChipGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_type_all"
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/hoja_filtros_type_all" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/type_house" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/type_apartment" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/type_studio" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/type_room" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:text="@string/filters_bedrooms"
+                android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
+                android:textColor="@color/text_secondary" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cg_bedrooms"
+                style="@style/Widget.Miarriendo.ChipGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_bedrooms_all"
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filters_bedrooms_all" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_bedrooms_1"
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_bedrooms_2"
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="2" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_bedrooms_3"
+                    style="@style/Widget.Miarriendo.Chip.Filtro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filters_bedrooms_three" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_map"
+            style="@style/Widget.Miarriendo.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_marginTop="20dp"
+            tools:text="Ver 2 en el mapa" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_list"
+            style="@style/Widget.Miarriendo.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:text="@string/hoja_filtros_see_list"
+            app:icon="@drawable/ic_list"
+            app:iconGravity="textStart"
+            app:iconTint="@color/brand_primary" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -20,8 +20,8 @@ public class RegisterActivity extends AppCompatActivity {
 
     private static final int MIN_PASSWORD_LENGTH = 8;
 
-    private TextInputLayout tilName, tilEmail, tilPassword, tilPasswordConfirm;
-    private TextInputEditText etName, etPhone, etEmail, etPassword, etPasswordConfirm;
+    private TextInputLayout tilName, tilEmail, tilPassword;
+    private TextInputEditText etName, etPhone, etEmail, etPassword;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,13 +33,12 @@ public class RegisterActivity extends AppCompatActivity {
         tilName = findViewById(R.id.til_name);
         tilEmail = findViewById(R.id.til_email);
         tilPassword = findViewById(R.id.til_password);
-        tilPasswordConfirm = findViewById(R.id.til_password_confirm);
         etName = findViewById(R.id.et_name);
         etPhone = findViewById(R.id.et_phone);
         etEmail = findViewById(R.id.et_email);
         etPassword = findViewById(R.id.et_password);
-        etPasswordConfirm = findViewById(R.id.et_password_confirm);
 
+        Pantallas.limpiarErrorAlEscribir(tilName, tilEmail, tilPassword);
         findViewById(R.id.btn_continue).setOnClickListener(v -> continuar());
         // Se llega aquí desde el login, así que "Inicia sesión" vuelve a él.
         findViewById(R.id.tv_login).setOnClickListener(v -> finish());
@@ -50,27 +49,26 @@ public class RegisterActivity extends AppCompatActivity {
         String phone = texto(etPhone);
         String email = texto(etEmail);
         String password = etPassword.getText() == null ? "" : etPassword.getText().toString();
-        String confirm = etPasswordConfirm.getText() == null ? "" : etPasswordConfirm.getText().toString();
 
         tilName.setError(null);
         tilEmail.setError(null);
         tilPassword.setError(null);
-        tilPasswordConfirm.setError(null);
 
+        // Se revisan todos los campos antes de volver, para marcar cada error junto al suyo.
+        boolean valido = true;
         if (TextUtils.isEmpty(name)) {
             tilName.setError(getString(R.string.error_required));
-            return;
+            valido = false;
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             tilEmail.setError(getString(R.string.error_email));
-            return;
+            valido = false;
         }
         if (password.length() < MIN_PASSWORD_LENGTH) {
             tilPassword.setError(getString(R.string.error_password_length));
-            return;
+            valido = false;
         }
-        if (!password.equals(confirm)) {
-            tilPasswordConfirm.setError(getString(R.string.error_password_match));
+        if (!valido) {
             return;
         }
 

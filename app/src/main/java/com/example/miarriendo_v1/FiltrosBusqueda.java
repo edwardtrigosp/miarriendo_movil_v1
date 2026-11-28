@@ -111,6 +111,29 @@ public class FiltrosBusqueda implements Serializable {
         return etiquetas;
     }
 
+    FiltrosBusqueda copia() {
+        FiltrosBusqueda f = new FiltrosBusqueda();
+        f.ciudad = ciudad;
+        f.tipo = tipo;
+        f.precioMin = precioMin;
+        f.precioMax = precioMax;
+        f.habitaciones = habitaciones;
+        return f;
+    }
+
+    boolean tienePrecio() {
+        return precioMin > 0 || precioMax > 0;
+    }
+
+    /** Cuántos filtros hay además del precio (los de "Más filtros" y la ciudad): el número sobre el botón tune. */
+    int otrosActivos() {
+        int n = 0;
+        if (!ciudad.trim().isEmpty()) n++;
+        if (!tipo.isEmpty()) n++;
+        if (habitaciones > 0) n++;
+        return n;
+    }
+
     /** Quita todos los filtros, incluida la ciudad o barrio. */
     void quitarTodos() {
         ciudad = "";

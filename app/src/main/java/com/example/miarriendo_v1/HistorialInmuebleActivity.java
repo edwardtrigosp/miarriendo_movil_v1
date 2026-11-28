@@ -1,5 +1,6 @@
 package com.example.miarriendo_v1;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -88,7 +89,17 @@ public class HistorialInmuebleActivity extends AppCompatActivity {
         LinearLayout lista = findViewById(R.id.list_payments);
         lista.removeAllViews();
         lista.setVisibility(pagadas.isEmpty() ? View.GONE : View.VISIBLE);
-        findViewById(R.id.tv_empty).setVisibility(pagadas.isEmpty() ? View.VISIBLE : View.GONE);
+        View vacio = findViewById(R.id.tv_empty);
+        vacio.setVisibility(pagadas.isEmpty() ? View.VISIBLE : View.GONE);
+        if (getIntent().getBooleanExtra(VistasPago.EXTRA_PROPIETARIO, false)) {
+            EstadoVacio.llenar(vacio, R.drawable.ic_receipt_long, R.string.empty_payments_owner_title,
+                    R.string.empty_payments_owner_text);
+        } else {
+            EstadoVacio.llenar(vacio, R.drawable.ic_receipt_long, R.string.empty_payments_title,
+                    R.string.empty_payments_text);
+            EstadoVacio.accion(vacio, R.string.empty_payments_action,
+                    v -> startActivity(new Intent(this, MiArriendoActivity.class)));
+        }
         LayoutInflater inflater = LayoutInflater.from(this);
         for (int i = 0; i < pagadas.size(); i++) {
             if (i > 0) {

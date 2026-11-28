@@ -1,6 +1,7 @@
 // Servidor HTTP de miarriendo.
 //
 //   POST /api/solicitudes/:id/aceptar                          propietario → activa el arriendo y crea las cuotas
+//   POST /api/cuenta/eliminar                                  cualquiera  → borra su cuenta (sin arriendos activos)
 //   GET  /api/pagos/aceptacion                                 inquilino   → tokens y enlaces de los contratos de Wompi
 //   POST /api/pagos/nequi                                      inquilino   → cobra un abono con Nequi (push al celular)
 //   GET  /api/pagos/:propiedadId/:cuotaId/abonos/:n/estado     inquilino   → "Consultar estado"
@@ -20,7 +21,7 @@ const { ErrorHttp } = require('./errores');
 const acciones = require('./acciones');
 
 function crearApp({ db, auth, wompi, config, reloj = Date.now }) {
-  const ctx = { db, wompi, config };
+  const ctx = { db, auth, wompi, config };
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
@@ -48,6 +49,11 @@ function crearApp({ db, auth, wompi, config, reloj = Date.now }) {
 
   app.post('/api/solicitudes/:id/aceptar', exigirUsuario, async (req, res) => {
     res.json(await acciones.aceptarSolicitud(ctx, req.usuario.uid, req.params.id, reloj()));
+  });
+
+  // Solo borra la cuenta de quien envía el token.
+  app.post('/api/cuenta/eliminar', exigirUsuario, async (req, res) => {
+    res.json(await acciones.eliminarCuenta(ctx, req.usuario.uid));
   });
 
   app.get('/api/pagos/aceptacion', exigirUsuario, async (req, res) => {

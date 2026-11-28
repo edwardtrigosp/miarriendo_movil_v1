@@ -11,6 +11,14 @@
     <color name="brand_primary">#7C3AED</color>
     <color name="brand_container">#EDE9FE</color>
     <color name="brand_on_container">#2E1065</color>
+    <!-- Texto e íconos sobre brand/primary -->
+    <color name="brand_on_primary">#FFFFFF</color>
+    <!-- Snackbar (surface/inverse, text/on-inverse, brand/inverse-primary) -->
+    <!-- Pista de las barras de avance: en oscuro, gris para que no parezca llena -->
+    <color name="progress_track">@color/brand_container</color>
+    <color name="surface_inverse">#1D1B20</color>
+    <color name="text_on_inverse">#F3EDF7</color>
+    <color name="brand_inverse_primary">#C4B5FD</color>
     <!-- Jerarquía de superficies (Figma: surface/*) -->
     <!-- surface_default: fondo de pantalla · surface_card: tarjetas y listas · surface_high: pistas de controles -->
     <color name="surface_high">@color/purple_100</color>
@@ -19,7 +27,7 @@
     <color name="surface_navigation">#F3EDF7</color>
     <color name="surface_card">@color/surface_white</color>
     <!-- Borde de tarjetas y divisores internos (Figma: border/card) -->
-    <color name="border_card">@color/purple_100</color>
+    <color name="border_card">@color/purple_200</color>
     <!-- Fondo del mapa mientras cargan los mosaicos (Figma: Surface / Background) -->
     <color name="surface_background">#FAF8FF</color>
     <!-- Acciones destructivas (Figma: state/error) -->

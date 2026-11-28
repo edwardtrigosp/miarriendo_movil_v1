@@ -3,12 +3,8 @@
     <!-- Inicio unificado · Módulo / Encabezado (446:3435): ayuda (?) y cómo funciona -->
     <string name="home_help">Cómo funciona miarriendo</string>
     <string name="home_help_title">Así funciona miarriendo</string>
-    <string name="home_help_tenant">1. Busca en el mapa el hogar que te gusta.
-2. Solicita el arriendo y elige el día de la visita.
-3. Cuando el propietario te acepte, pagas cada mes con Nequi desde la app.</string>
-    <string name="home_help_owner">1. Publica tu propiedad con fotos y precio.
-2. Acepta la solicitud del inquilino que prefieras.
-3. Tu inquilino paga con Nequi y miarriendo te transfiere el dinero a tu cuenta bancaria.</string>
+    <string name="home_help_tenant">1. Busca en el mapa el hogar que te gusta.\n\n2. Solicita el arriendo y elige el día de la visita.\n\n3. Cuando el propietario te acepte, pagas cada mes con Nequi desde la app.</string>
+    <string name="home_help_owner">1. Publica tu propiedad con fotos y precio.\n\n2. Acepta la solicitud del inquilino que prefieras.\n\n3. Tu inquilino paga con Nequi y miarriendo te transfiere el dinero a tu cuenta bancaria.</string>
     <string name="home_help_ok">Entendido</string>
     <!-- Sugerencia (430:2335): tareas recomendadas fijas, de una acción corta -->
     <string name="home_tip_how_it_works">Mira cómo funciona</string>
@@ -25,9 +21,6 @@
     <string name="explore_map_title">Explorar en mapa</string>
     <string name="explore_map_text">Busca por zona y filtra a tu medida.</string>
     <string name="explore_map_button">Buscar en el mapa</string>
-    <!-- Precios de ejemplo de la ilustración del mapa (decorativos) -->
-    <string name="explore_map_pin_a">$1,1M</string>
-    <string name="explore_map_pin_b">$850 mil</string>
 
     <!-- Módulo / Tu solicitud (446:3671) y PasosSolicitud (441:3080) -->
     <string name="your_request_title">Tu solicitud</string>

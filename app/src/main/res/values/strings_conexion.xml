@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sin conexión a internet (784:1652) -->
+    <string name="offline_title">Sin conexión a internet</string>
+    <string name="offline_text">Conéctate a una red Wi-Fi o activa tus datos móviles para usar MiArriendo.</string>
+    <string name="offline_checking_text">Estamos revisando tu conexión.</string>
+    <string name="offline_retry">Reintentar</string>
+    <string name="offline_connecting">Conectando…</string>
+</resources>

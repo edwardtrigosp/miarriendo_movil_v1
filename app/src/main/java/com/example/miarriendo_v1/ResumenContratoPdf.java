@@ -23,7 +23,7 @@ import java.util.Locale;
 /**
  * El PDF de "Descargar en PDF" de Mi contrato: un resumen, en hoja carta, de lo que se registró en miarriendo
  * (inmueble, condiciones y cláusulas). Deja claro que no reemplaza el contrato firmado. Se guarda en la caché
- * (cache/pdf) y se comparte con FileProvider.
+ * (cache/pdf) y de ahí se copia a Descargas.
  */
 final class ResumenContratoPdf {
 

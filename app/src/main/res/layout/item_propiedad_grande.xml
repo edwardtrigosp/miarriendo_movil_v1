@@ -33,7 +33,7 @@
             <TextView
                 android:id="@+id/tv_price_badge"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
                 android:layout_margin="@dimen/spacing_sm"
                 android:background="@drawable/bg_price_badge"
@@ -41,8 +41,9 @@
                 android:letterSpacing="0.007"
                 android:paddingHorizontal="@dimen/spacing_sm"
                 android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
-                android:textColor="@color/surface_white"
-                tools:text="$1.200.000 COP/mes" />
+                android:textColor="@color/brand_on_primary"
+                tools:text="$1.200.000 COP/mes"
+                android:minHeight="28dp" />
         </FrameLayout>
 
         <LinearLayout
@@ -57,7 +58,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:letterSpacing="0.009"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textAppearance="@style/TextAppearance.Miarriendo.BodyMedium.Medium"
                 tools:text="Casa Los Mayales" />
 
@@ -82,7 +83,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:lineHeight="20sp"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
                     tools:text="Calle 20 #12-35, Valledupar" />
             </LinearLayout>

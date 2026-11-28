@@ -165,11 +165,19 @@ final class ModuloEncabezado implements ModuloInicio {
 
     /** Ayuda (?) y "Mira cómo funciona": los pasos de miarriendo según el rol. */
     private static void mostrarComoFunciona(ContextoInicio ctx) {
-        Dialogo.nuevo(ctx.activity)
+        Dialogo dialogo = Dialogo.nuevo(ctx.activity)
                 .titulo(R.string.home_help_title)
-                .mensaje(ctx.datos.esInquilino() ? R.string.home_help_tenant : R.string.home_help_owner)
-                .confirmar(R.string.home_help_ok, Dialogo.Tono.PRINCIPAL, null)
-                .mostrar();
+                .mensaje(ctx.datos.esInquilino() ? R.string.home_help_tenant : R.string.home_help_owner);
+        if (ctx.datos.esInquilino()) {
+            // El paso 1 es buscar en el mapa: se puede ir desde aquí.
+            dialogo.cancelar(R.string.home_help_ok)
+                    .confirmar(R.string.home_help_map, Dialogo.Tono.PRINCIPAL, () -> ctx.activity.startActivity(
+                            new Intent(ctx.activity, InquilinoMapaActivity.class)
+                                    .putExtra(FiltrosActivity.EXTRA_FILTROS, new FiltrosBusqueda())));
+        } else {
+            dialogo.confirmar(R.string.home_help_ok, Dialogo.Tono.PRINCIPAL, null);
+        }
+        dialogo.mostrar();
     }
 
     /** "Guarda tu celular Nequi": se pide aquí mismo y se guarda en el perfil; PagarNequi lo usa de ahí. */

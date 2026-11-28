@@ -154,7 +154,7 @@
         <item name="checkedIcon">@drawable/ic_check</item>
         <item name="checkedIconTint">@color/brand_on_container</item>
         <item name="checkedIconVisible">true</item>
-        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="ensureMinTouchTargetSize">true</item>
         <item name="android:textColor">@color/brand_on_container</item>
         <item name="android:textAppearance">@style/TextAppearance.Miarriendo.Chip</item>
     </style>
@@ -169,14 +169,14 @@
     <!-- TopAppBar (40:977): botón atrás + título H3, alto 64 -->
     <style name="Widget.Miarriendo.TopAppBar" parent="">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">64dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
-        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingStart">0dp</item>
         <item name="android:paddingEnd">12dp</item>
     </style>
 
-    <!-- IconButton (43:1524): círculo de 40 con ícono de 24 en text/secondary -->
     <!-- Letra de la semana del Calendario de visita: Caption / Medium en text/secondary -->
     <style name="Widget.Miarriendo.CalendarioSemana" parent="">
         <item name="android:layout_width">0dp</item>
@@ -187,11 +187,12 @@
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
+    <!-- IconButton (43:1524): área táctil de 48 con ícono de 24 en text/secondary -->
     <style name="Widget.Miarriendo.IconButton" parent="">
-        <item name="android:layout_width">40dp</item>
-        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:padding">8dp</item>
+        <item name="android:padding">12dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:tint">@color/text_secondary</item>
     </style>
@@ -207,7 +208,8 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="chipSpacingHorizontal">@dimen/spacing_xs</item>
-        <item name="chipSpacingVertical">@dimen/spacing_xs</item>
+        <!-- Cada chip ya reserva 48 de alto (área táctil): sin espacio extra entre filas -->
+        <item name="chipSpacingVertical">0dp</item>
     </style>
 
     <style name="Widget.Miarriendo.TextField.EditText" parent="">
@@ -219,15 +221,16 @@
 
     <!-- PrimaryButton (componente 40:278) -->
     <style name="Widget.Miarriendo.Button.Primary" parent="Widget.Material3.Button">
-        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:textSize">16sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:textColor">@color/surface_white</item>
-        <item name="backgroundTint">@color/brand_primary</item>
+        <item name="android:textColor">@color/boton_primario_texto</item>
+        <item name="backgroundTint">@color/boton_primario_fondo</item>
         <item name="cornerRadius">@dimen/button_radius</item>
     </style>
 
@@ -325,7 +328,8 @@
 
     <!-- SecondaryButton (component set 192:428): botón con borde. Tono Default y Destructivo -->
     <style name="Widget.Miarriendo.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:paddingStart">@dimen/spacing_lg</item>

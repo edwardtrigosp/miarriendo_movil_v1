@@ -8,8 +8,9 @@
 
     <TextView
         android:id="@+id/tv_label"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="0.8"
         android:layout_marginEnd="@dimen/spacing_md"
         android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall"
         android:textColor="@color/text_secondary"
@@ -19,7 +20,7 @@
         android:id="@+id/tv_value"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:layout_weight="1.2"
         android:gravity="end"
         android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
         android:textColor="@color/text_primary"

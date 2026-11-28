@@ -9,6 +9,7 @@
     <string name="soon">Próximamente</string>
 
     <!-- Publicar propiedad -->
+    <string name="publish_step_of">Paso %1$d de %2$d</string>
     <string name="publish_step1_title">Describe tu propiedad</string>
     <string name="publish_step2_title">Ubicación de tu propiedad</string>
     <string name="publish_step3_title">Detalles y precio</string>
@@ -17,7 +18,9 @@
     <string name="publish_step1_subtitle">Cuéntales a los inquilinos cómo es tu propiedad.</string>
     <string name="publish_step2_subtitle">Indica dónde está para que la encuentren fácil.</string>
     <string name="publish_step3_subtitle">Habitaciones, área, precio y comodidades.</string>
-    <string name="publish_step4_subtitle">Muestra los espacios con buenas fotos.</string>
+    <string name="publish_step4_subtitle">Opcional. Puedes agregarlas después desde el detalle de la propiedad.</string>
+    <string name="publish_skip">Omitir por ahora</string>
+    <string name="duration_choose">Selecciona la duración</string>
     <string name="publish_step5_subtitle">Define las condiciones del arriendo.</string>
     <string name="publish_continue">Continuar</string>
     <string name="publish_submit">Publicar propiedad</string>
@@ -36,7 +39,8 @@
     <string name="field_city_hint">Ej. Valledupar, Cesar</string>
     <string name="field_neighborhood">Barrio o zona</string>
     <string name="field_neighborhood_hint">Ej. Los Mayales</string>
-    <string name="field_internal_name">Nombre interno</string>
+    <string name="field_internal_name">Nombre interno (opcional)</string>
+    <string name="field_internal_name_help">Solo lo ves tú. Los inquilinos ven el título del anuncio.</string>
     <string name="field_internal_name_hint">Ej. Apto del centro</string>
     <string name="field_address">Dirección</string>
     <string name="field_address_hint">Ej. Cra. 9 #16-40</string>
@@ -76,8 +80,6 @@
     <string name="tip_contract">Un contrato claro protege a ambas partes. Revisa con cuidado todas las condiciones declaradas antes de publicar.</string>
 
     <string name="field_contract_duration">Duración del contrato</string>
-    <string name="field_deposit">Depósito de garantía (COP)</string>
-    <string name="field_deposit_hint">Ej. 1.200.000</string>
     <string name="field_availability">Fecha de disponibilidad</string>
     <string name="field_clauses">Cláusulas adicionales</string>
     <string name="field_clauses_hint">Ej. Mascotas, horario de visitas o uso de zonas comunes.</string>

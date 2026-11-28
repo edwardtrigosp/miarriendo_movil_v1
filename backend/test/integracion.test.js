@@ -319,4 +319,40 @@ test('flujo completo: aceptar → pago del mes con Nequi → webhook', { skip: !
     assert.equal((await llamar(CONFIG.secretoCron)).status, 200);
     assert.equal((await db.ref('propiedades/casa1/estadoPago').get()).val(), 'atrasado');
   });
+
+  // ---------- Eliminar la cuenta ----------
+
+  const eliminar = (token) => pedir('/api/cuenta/eliminar', token, {});
+
+  await t.test('eliminar la cuenta exige sesión y no se puede con un arriendo activo', async () => {
+    assert.equal((await eliminar(null)).estado, 401);
+    assert.equal((await eliminar(tokenInquilino)).estado, 409);
+    assert.equal((await eliminar(tokenPropietario)).estado, 409);
+    assert.ok((await db.ref('propiedades/casa1').get()).exists());
+    assert.ok(await auth.getUser('inquilino'));
+  });
+
+  await t.test('eliminar la cuenta borra solo lo propio y conserva los pagos', async () => {
+    const token = await iniciarSesion('saliente');
+    await db.ref().update({
+      'usuarios/saliente': { nombre: 'Sara', cuenta: { banco: 'x' } },
+      'usuarios/otro': { nombre: 'Luis' },
+      'propiedades/casa2': { propietarioId: 'saliente', titulo: 'Libre', precio: 900000 },
+      'fotos_propiedades/casa2': ['foto'],
+      'pagos/casa2/vieja': { monto: 900000, estado: 'pagado', inquilinoId: 'otro' },
+      'solicitudes_arriendo/s3': { propiedadId: 'casa2', propietarioId: 'saliente', inquilinoId: 'otro', estado: 'pendiente' },
+      'solicitudes_arriendo/s4': { propiedadId: 'casa1', propietarioId: 'propietario', inquilinoId: 'saliente', estado: 'rechazada' },
+      'reportes/r1': { propiedadId: 'casa2', propietarioId: 'saliente', inquilinoId: 'otro', estado: 'resuelto' },
+    });
+
+    assert.equal((await eliminar(token)).estado, 200);
+    const existe = async (ruta) => (await db.ref(ruta).get()).exists();
+    for (const ruta of ['usuarios/saliente', 'propiedades/casa2', 'fotos_propiedades/casa2', 'solicitudes_arriendo/s3', 'solicitudes_arriendo/s4', 'reportes/r1']) {
+      assert.equal(await existe(ruta), false, ruta);
+    }
+    for (const ruta of ['usuarios/otro', 'propiedades/casa1', 'solicitudes_arriendo/s1', 'pagos/casa2/vieja', 'pagos/casa1']) {
+      assert.equal(await existe(ruta), true, ruta);
+    }
+    await assert.rejects(auth.getUser('saliente'));
+  });
 });

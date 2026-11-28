@@ -48,7 +48,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_micro"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
             android:textColor="@color/text_secondary"
             tools:text="Apartaestudio Novalito · $450.000" />

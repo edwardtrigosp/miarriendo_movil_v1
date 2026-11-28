@@ -166,17 +166,17 @@
                 <!-- Quitar la foto elegida -->
                 <ImageButton
                     android:id="@+id/btn_quitar_foto"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="top|end"
                     android:layout_margin="@dimen/spacing_micro"
                     android:background="@drawable/bg_circle_brand_primary"
                     android:contentDescription="@string/report_photo_remove"
-                    android:padding="6dp"
+                    android:padding="14dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_close"
                     android:visibility="gone"
-                    app:tint="@color/surface_white" />
+                    app:tint="@color/brand_on_primary" />
             </FrameLayout>
 
             <TextView

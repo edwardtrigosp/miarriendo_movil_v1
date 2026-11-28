@@ -23,4 +23,18 @@
     <string name="logout_message">Tendrás que ingresar tu correo y contraseña para volver a entrar.</string>
     <string name="logout_message_biometric">Podrás volver a entrar con tu huella o con tu contraseña.</string>
     <string name="logout_confirm">Salir</string>
+
+    <!-- Accesibilidad -->
+    <string name="a11y_property_photo">Foto de la propiedad</string>
+
+    <!-- Eliminar cuenta -->
+    <string name="delete_account">Eliminar mi cuenta</string>
+    <string name="delete_account_title">¿Eliminar tu cuenta?</string>
+    <string name="delete_account_message_tenant">Se borrarán tu perfil, tus solicitudes y tus reportes. Los pagos registrados se conservan como soporte. No se puede deshacer.</string>
+    <string name="delete_account_message_owner">Se borrarán tu perfil, tus propiedades, las solicitudes y los reportes. Los pagos registrados se conservan como soporte. No se puede deshacer.</string>
+    <string name="delete_account_confirm">Eliminar</string>
+    <string name="delete_account_deleting">Eliminando…</string>
+    <string name="delete_account_done">Tu cuenta se eliminó.</string>
+    <string name="delete_account_failed_title">No se eliminó la cuenta</string>
+    <string name="delete_account_failed_ok">Entendido</string>
 </resources>

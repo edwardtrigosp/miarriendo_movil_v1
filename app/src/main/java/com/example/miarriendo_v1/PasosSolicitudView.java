@@ -46,11 +46,11 @@ final class PasosSolicitudView {
         texto(tvPaso2, R.string.step_reviewed, R.color.text_primary);
         conector(vista.findViewById(R.id.conector2), R.color.brand_primary);
         if (estado == Estado.ACEPTADA) {
-            circulo(paso3, R.drawable.bg_circle_brand_primary, R.drawable.ic_check, R.color.surface_white);
+            circulo(paso3, R.drawable.bg_circle_brand_primary, R.drawable.ic_check, R.color.brand_on_primary);
             paso3.setBackgroundTintList(color(paso3, R.color.status_on_success));
             texto(tvPaso3, R.string.your_request_status_accepted, R.color.text_primary);
         } else {
-            circulo(paso3, R.drawable.bg_circle_brand_primary, R.drawable.ic_close, R.color.surface_white);
+            circulo(paso3, R.drawable.bg_circle_brand_primary, R.drawable.ic_close, R.color.brand_on_primary);
             paso3.setBackgroundTintList(color(paso3, R.color.state_error));
             texto(tvPaso3, R.string.your_request_status_rejected, R.color.state_error);
         }
@@ -61,7 +61,7 @@ final class PasosSolicitudView {
     }
 
     private static void hecho(ImageView circulo, TextView texto) {
-        circulo(circulo, R.drawable.bg_circle_brand_primary, R.drawable.ic_check, R.color.surface_white);
+        circulo(circulo, R.drawable.bg_circle_brand_primary, R.drawable.ic_check, R.color.brand_on_primary);
         texto.setTextColor(ContextCompat.getColor(texto.getContext(), R.color.text_primary));
     }
 

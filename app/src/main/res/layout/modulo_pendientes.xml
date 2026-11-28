@@ -50,13 +50,14 @@
     <LinearLayout
         android:id="@+id/btn_see_all"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
         android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
-        tools:visibility="visible">
+        tools:visibility="visible"
+        android:minHeight="48dp">
 
         <TextView
             android:layout_width="wrap_content"

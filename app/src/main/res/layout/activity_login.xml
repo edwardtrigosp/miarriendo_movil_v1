@@ -47,7 +47,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="@dimen/spacing_xs"
                 android:text="@string/login_subtitle"
                 android:textAppearance="@style/TextAppearance.Miarriendo.BodyMedium" />
 
@@ -175,7 +175,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="@dimen/spacing_xs"
                 android:text="@string/login_fingerprint_subtitle"
                 android:textAppearance="@style/TextAppearance.Miarriendo.BodyMedium" />
 

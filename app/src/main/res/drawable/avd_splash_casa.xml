@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Splash animado · La casa se construye (783:1059). 1,45 s en total:
+     círculo (0–350) → piso y paredes (250–700) → techo (650–1000) → puerta (950–1250) → latido (1200–1450).
+     La casa usa la misma geometría de ic_home (40x40), centrada en el círculo de 80.
+     El lienzo es de 96 para que el rebote del círculo no se recorte. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="96dp"
+            android:height="96dp"
+            android:viewportWidth="96"
+            android:viewportHeight="96">
+
+            <group
+                android:name="circulo"
+                android:pivotX="48"
+                android:pivotY="48"
+                android:scaleX="0.3"
+                android:scaleY="0.3">
+                <path
+                    android:name="fondo"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/brand_container"
+                    android:pathData="M48,8 A40,40 0 1,1 48,88 A40,40 0 1,1 48,8 Z" />
+            </group>
+
+            <group
+                android:name="casa"
+                android:pivotX="20"
+                android:pivotY="20"
+                android:translateX="28"
+                android:translateY="28">
+                <path
+                    android:name="pared_izquierda"
+                    android:pathData="M20,35 L8.333,35 C7.449,35 6.601,34.648 5.976,34.023 C5.351,33.398 5,32.55 5,31.666 L5,16.666"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/brand_primary"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="2"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="pared_derecha"
+                    android:pathData="M20,35 L31.667,35 C32.551,35 33.399,34.648 34.024,34.023 C34.649,33.398 35,32.55 35,31.666 L35,16.666"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/brand_primary"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="2"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="techo_izquierdo"
+                    android:pathData="M5,16.666 C5,16.181 5.106,15.702 5.31,15.262 C5.514,14.822 5.811,14.432 6.182,14.119 L17.848,4.119 C18.45,3.611 19.212,3.332 20,3.332"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/brand_primary"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="2"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="techo_derecho"
+                    android:pathData="M35,16.666 C35,16.181 34.894,15.702 34.69,15.262 C34.486,14.822 34.189,14.432 33.818,14.119 L22.152,4.119 C21.55,3.611 20.788,3.332 20,3.332"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/brand_primary"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="2"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="puerta"
+                    android:pathData="M15,35 L15,21.665 C15,21.223 15.176,20.799 15.488,20.487 C15.801,20.174 16.225,19.999 16.667,19.999 L23.333,19.999 C23.775,19.999 24.199,20.174 24.512,20.487 C24.824,20.799 25,21.223 25,21.665 L25,35"
+                    android:strokeAlpha="0"
+                    android:strokeColor="@color/brand_primary"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="2"
+                    android:trimPathEnd="0" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- 1. El círculo aparece y crece con un rebote suave -->
+    <target android:name="circulo">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="350"
+                android:interpolator="@android:interpolator/overshoot">
+                <propertyValuesHolder android:propertyName="scaleX" android:valueFrom="0.3" android:valueTo="1" android:valueType="floatType" />
+                <propertyValuesHolder android:propertyName="scaleY" android:valueFrom="0.3" android:valueTo="1" android:valueType="floatType" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="fondo">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="200"
+                android:propertyName="fillAlpha"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <!-- 2. Piso y paredes desde el centro hacia arriba. strokeAlpha evita el punto del remate antes de dibujar. -->
+    <target android:name="pared_izquierda">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:startOffset="250" android:duration="450" android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:startOffset="250" android:duration="30"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="pared_derecha">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:startOffset="250" android:duration="450" android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:startOffset="250" android:duration="30"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- 3. El techo sube por los dos lados y cierra en la punta -->
+    <target android:name="techo_izquierdo">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:startOffset="650" android:duration="350" android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:startOffset="650" android:duration="30"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="techo_derecho">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:startOffset="650" android:duration="350" android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:startOffset="650" android:duration="30"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- 4. La puerta se levanta desde el piso -->
+    <target android:name="puerta">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:startOffset="950" android:duration="300" android:interpolator="@android:interpolator/decelerate_cubic"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:startOffset="950" android:duration="30"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- 5. Latido de la casa (110 %) -->
+    <target android:name="casa">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:startOffset="1200"
+                android:duration="250">
+                <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.48" android:value="1.1" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+                <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.48" android:value="1.1" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+</animated-vector>

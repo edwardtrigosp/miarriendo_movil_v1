@@ -1,5 +1,12 @@
 package com.example.miarriendo_v1;
 
+import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.FileInputStream;
+import android.provider.MediaStore;
+import android.content.ContentValues;
+import android.content.ContentResolver;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -11,7 +18,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.database.FirebaseDatabase;
@@ -52,7 +58,7 @@ public class ContratoActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tv_app_bar_title)).setText(R.string.contract_title);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         btnPdf = findViewById(R.id.btn_pdf);
-        btnPdf.setOnClickListener(v -> compartirPdf());
+        btnPdf.setOnClickListener(v -> descargarPdf());
 
         String propiedadId = getIntent().getStringExtra(EXTRA_PROPIEDAD_ID);
         if (propiedadId == null) {
@@ -162,18 +168,47 @@ public class ContratoActivity extends AppCompatActivity {
         return propiedad.clausulas == null || propiedad.clausulas.trim().isEmpty() ? null : propiedad.clausulas.trim();
     }
 
-    private void compartirPdf() {
+    /** Guarda el resumen en Descargas y ofrece abrirlo. */
+    private void descargarPdf() {
+        ContentResolver archivos = getContentResolver();
+        Uri destino = null;
         try {
-            File archivo = ResumenContratoPdf.crear(this, propiedad, estado, condiciones, clausulas());
-            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".archivos", archivo);
-            Intent enviar = new Intent(Intent.ACTION_SEND)
-                    .setType("application/pdf")
-                    .putExtra(Intent.EXTRA_STREAM, uri)
-                    .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.contract_pdf_subject, propiedad.tituloPublico()))
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(enviar, getString(R.string.contract_download_pdf)));
+            File temporal = ResumenContratoPdf.crear(this, propiedad, estado, condiciones, clausulas());
+            ContentValues datos = new ContentValues();
+            datos.put(MediaStore.Downloads.DISPLAY_NAME, nombreDelPdf());
+            datos.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+            destino = archivos.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, datos);
+            if (destino == null) {
+                throw new IOException("Descargas");
+            }
+            try (InputStream entrada = new FileInputStream(temporal);
+                 OutputStream salida = archivos.openOutputStream(destino)) {
+                entrada.transferTo(salida);
+            }
+            Uri guardado = destino;
+            Avisos.mostrar(this, getString(R.string.snackbar_pdf_saved), R.string.snackbar_open, a -> abrirPdf(guardado));
         } catch (IOException e) {
+            if (destino != null) {
+                archivos.delete(destino, null, null);
+            }
             Toast.makeText(this, getString(R.string.contract_pdf_error, e.getMessage()), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** "Contrato Casa centro - noviembre 2026.pdf", sin caracteres que un archivo no admite. */
+    private String nombreDelPdf() {
+        String titulo = propiedad.tituloPublico().replaceAll("[\\\\/:*?\"<>|]", " ").trim();
+        String mes = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM yyyy", new Locale("es", "CO")));
+        return getString(R.string.contract_pdf_name, titulo, mes);
+    }
+
+    private void abrirPdf(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/pdf")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.contract_pdf_no_viewer, Toast.LENGTH_LONG).show();
         }
     }
 }

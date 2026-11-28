@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: EstadoVacío (623:2551): ícono en círculo, qué falta, cuándo aparecerá y una acción -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/spacing_lg">
+
+    <FrameLayout
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_circle_brand_container">
+
+        <ImageView
+            android:id="@+id/iv_empty"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/brand_primary"
+            tools:src="@drawable/ic_inbox" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_empty_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Miarriendo.BodyLarge.Medium"
+        tools:text="@string/empty_requests_title" />
+
+    <TextView
+        android:id="@+id/tv_empty_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall"
+        android:textColor="@color/text_secondary"
+        tools:text="@string/empty_requests_text" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_empty"
+        style="@style/Widget.Miarriendo.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:visibility="gone"
+        tools:text="@string/empty_requests_action"
+        tools:visibility="visible" />
+</LinearLayout>

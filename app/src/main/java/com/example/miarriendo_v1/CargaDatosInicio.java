@@ -58,7 +58,7 @@ final class CargaDatosInicio {
         consultaPropiedades = db.getReference("propiedades").orderByChild(campo).equalTo(uid);
         consultaSolicitudes = db.getReference("solicitudes_arriendo").orderByChild(campo).equalTo(uid);
         refCuenta = db.getReference("usuarios").child(uid).child("cuenta");
-        consultaReportes = db.getReference("reportes").orderByChild("propietarioId").equalTo(uid);
+        consultaReportes = db.getReference("reportes").orderByChild(campo).equalTo(uid);
     }
 
     void iniciar(Listo listo) {
@@ -126,33 +126,33 @@ final class CargaDatosInicio {
                 }
             };
             refCuenta.addValueEventListener(escuchaCuenta);
-            escuchaReportes = new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    List<ReporteDano> lista = new ArrayList<>();
-                    for (DataSnapshot hijo : snapshot.getChildren()) {
-                        ReporteDano r = hijo.getValue(ReporteDano.class);
-                        if (r != null) {
-                            r.id = hijo.getKey();
-                            lista.add(r);
-                        }
-                    }
-                    reportes = lista;
-                    entregar(listo);
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-                    // Sin la regla de "reportes" publicada (o sin red): el inicio sigue sin reportes.
-                    reportes = new ArrayList<>();
-                    entregar(listo);
-                }
-            };
-            consultaReportes.addValueEventListener(escuchaReportes);
         } else {
             tieneCuenta = false;
-            reportes = new ArrayList<>();
         }
+        // Propietario: los daños que le reportan. Inquilino: los que envió.
+        escuchaReportes = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<ReporteDano> lista = new ArrayList<>();
+                for (DataSnapshot hijo : snapshot.getChildren()) {
+                    ReporteDano r = hijo.getValue(ReporteDano.class);
+                    if (r != null) {
+                        r.id = hijo.getKey();
+                        lista.add(r);
+                    }
+                }
+                reportes = lista;
+                entregar(listo);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                // Sin la regla de "reportes" publicada (o sin red): el inicio sigue sin reportes.
+                reportes = new ArrayList<>();
+                entregar(listo);
+            }
+        };
+        consultaReportes.addValueEventListener(escuchaReportes);
     }
 
     /**

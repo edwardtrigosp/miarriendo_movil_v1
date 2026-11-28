@@ -15,14 +15,12 @@
     <string name="received_title">Solicitudes recibidas</string>
     <string name="received_heading">Quién quiere arrendar</string>
     <string name="received_subtitle">Acepta una solicitud para activar el arriendo y crear las cuotas del contrato.</string>
-    <string name="received_empty">No tienes solicitudes pendientes.</string>
     <string name="received_accept">Aceptar</string>
     <string name="received_reject">Rechazar</string>
     <string name="received_accept_title">¿Aceptar a %1$s?</string>
     <string name="received_accept_message">La propiedad quedará arrendada y se crearán las cuotas del contrato. Las demás solicitudes de esta propiedad se rechazarán.</string>
     <string name="received_reject_title">¿Rechazar la solicitud?</string>
     <string name="received_reject_message">%1$s no podrá arrendar esta propiedad con esta solicitud.</string>
-    <string name="received_accepted_done">Arriendo activado</string>
     <string name="received_rejected_done">Solicitud rechazada</string>
     <string name="received_load_error">No se pudieron cargar las solicitudes: %1$s</string>
 
@@ -126,7 +124,6 @@
     <string name="receipt_method_value">%1$s · Wompi</string>
     <string name="receipt_reference">Referencia</string>
     <string name="history_title">Historial del inmueble</string>
-    <string name="history_empty">Aún no hay pagos completados.</string>
     <string name="pay_paid_on">Pagado el %1$s · %2$s</string>
     <string name="pay_paid_on_no_method">Pagado el %1$s</string>
 </resources>

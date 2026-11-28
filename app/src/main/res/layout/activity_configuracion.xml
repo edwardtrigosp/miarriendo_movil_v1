@@ -60,7 +60,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textAppearance="@style/TextAppearance.Miarriendo.H3"
                         tools:text="Edward Trigos" />
 
@@ -70,7 +70,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_micro"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall"
                         android:textColor="@color/text_secondary"
                         tools:text="edward@correo.com" />
@@ -180,6 +180,18 @@
                 android:layout_marginTop="@dimen/spacing_lg"
                 android:text="@string/profile_logout"
                 app:icon="@drawable/ic_logout" />
+
+            <!-- Eliminar cuenta (630:2521): botón de texto en state/error -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_delete_account"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                android:minHeight="48dp"
+                android:text="@string/delete_account"
+                android:textColor="@color/state_error"
+                app:rippleColor="@color/status_error" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

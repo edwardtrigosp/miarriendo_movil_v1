@@ -2,7 +2,9 @@ package com.example.miarriendo_v1;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -116,11 +118,11 @@ public class CalendarioVisita extends LinearLayout {
         boolean esElegido = fecha.equals(elegido);
         int lado = getResources().getDimensionPixelSize(R.dimen.calendario_dia);
         if (esElegido) {
-            t.setBackground(circulo(R.color.brand_primary, 0));
+            t.setBackground(circulo(R.color.brand_primary, 0, lado));
             t.setTextAppearance(R.style.TextAppearance_Miarriendo_BodySmall_Medium);
-            t.setTextColor(ContextCompat.getColor(getContext(), R.color.surface_white));
+            t.setTextColor(ContextCompat.getColor(getContext(), R.color.brand_on_primary));
         } else if (fecha.equals(hoy)) {
-            t.setBackground(circulo(0, R.color.brand_primary));
+            t.setBackground(circulo(0, R.color.brand_primary, lado));
             t.setTextColor(ContextCompat.getColor(getContext(), R.color.brand_primary));
         } else if (!elegible) {
             t.setAlpha(0.35f);
@@ -147,7 +149,8 @@ public class CalendarioVisita extends LinearLayout {
         return celda;
     }
 
-    private GradientDrawable circulo(int relleno, int borde) {
+    /** Círculo de {@code lado} centrado en la celda, que es más alta para poder tocarla. */
+    private Drawable circulo(int relleno, int borde, int lado) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
         if (relleno != 0) {
@@ -156,7 +159,10 @@ public class CalendarioVisita extends LinearLayout {
         if (borde != 0) {
             d.setStroke(Math.round(getResources().getDisplayMetrics().density), ContextCompat.getColor(getContext(), borde));
         }
-        return d;
+        LayerDrawable centrado = new LayerDrawable(new Drawable[]{d});
+        centrado.setLayerSize(0, lado, lado);
+        centrado.setLayerGravity(0, Gravity.CENTER);
+        return centrado;
     }
 
     private int alto() {

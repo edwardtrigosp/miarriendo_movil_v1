@@ -1,5 +1,6 @@
 package com.example.miarriendo_v1;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,12 @@ final class ModuloDetalleArriendo implements ModuloInicio {
         ((ImageView) fila.findViewById(R.id.iv_icon)).setImageResource(R.drawable.ic_description);
         ((TextView) fila.findViewById(R.id.tv_label)).setText(R.string.home_rental_details);
         fila.setOnClickListener(v -> ctx.abrirDetalle(propiedad));
+        View buscar = vista.findViewById(R.id.fila_buscar);
+        ((ImageView) buscar.findViewById(R.id.iv_icon)).setImageResource(R.drawable.ic_map);
+        ((TextView) buscar.findViewById(R.id.tv_label)).setText(R.string.home_search_other);
+        buscar.setOnClickListener(v -> ctx.activity.startActivity(
+                new Intent(ctx.activity, InquilinoMapaActivity.class)
+                        .putExtra(FiltrosActivity.EXTRA_FILTROS, new FiltrosBusqueda())));
     }
 
     @Override

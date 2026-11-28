@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo Dark de "Miarriendo / Semantic" (Figma) -->
+    <color name="surface_default">#141218</color>
+    <color name="text_primary">#E6E0E9</color>
+    <color name="text_secondary">#CAC4D0</color>
+    <color name="text_terms">#CAC4D0</color>
+    <color name="border_default">#938F99</color>
+    <color name="border_subtle">#49454F</color>
+    <color name="brand_primary">#C4B5FD</color>
+    <color name="brand_container">#4C1D95</color>
+    <color name="brand_on_container">#EDE9FE</color>
+    <color name="brand_on_primary">#2E1065</color>
+    <color name="progress_track">#322F35</color>
+    <color name="surface_inverse">#E6E0E9</color>
+    <color name="text_on_inverse">#322F35</color>
+    <color name="brand_inverse_primary">#7C3AED</color>
+    <color name="surface_high">#2B2930</color>
+    <color name="surface_header">#26222D</color>
+    <color name="surface_navigation">#2B2930</color>
+    <color name="surface_card">#1D1B20</color>
+    <color name="border_card">#49454F</color>
+    <color name="surface_background">#141218</color>
+    <color name="state_error">#FFB4AB</color>
+    <color name="status_primary">#4C1D95</color>
+    <color name="status_on_primary">#EDE9FE</color>
+    <color name="status_success">#12332F</color>
+    <color name="status_on_success">#5EEAD4</color>
+    <color name="status_warning">#3A2A0B</color>
+    <color name="status_on_warning">#FCD34D</color>
+    <color name="status_error">#3F1520</color>
+    <color name="status_on_error">#FDA4AF</color>
+    <color name="status_info">#0C2A3B</color>
+    <color name="status_on_info">#7DD3FC</color>
+    <color name="status_neutral">#322F35</color>
+    <color name="text_placeholder">#938F99</color>
+    <color name="brand_accent_soft">#5B21B6</color>
+    <color name="map_block">#26222D</color>
+    <color name="map_park">#1F271E</color>
+    <color name="map_road">#2E2A35</color>
+</resources>

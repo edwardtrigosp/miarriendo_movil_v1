@@ -193,6 +193,10 @@ public class PublicandoActivity extends AppCompatActivity {
         tvSubtitle.setText(R.string.publishing_done_subtitle);
         progressTrack.setVisibility(View.GONE);
 
+        String publicada = propiedad.id;
+        Avisos.dejar(getString(R.string.snackbar_published), R.string.snackbar_view, a -> a.startActivity(
+                new Intent(a, PropiedadDetalleActivity.class)
+                        .putExtra(PropiedadDetalleActivity.EXTRA_PROPIEDAD_ID, publicada)));
         handler.postDelayed(() -> {
             Intent inicio = new Intent(this, InicioActivity.class);
             inicio.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

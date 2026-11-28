@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inquilino / Buscar: mapa con la hoja de casas, filtro de precio y Hoja de filtros (Figma, sección 12) -->
+<resources>
+    <!-- Filtro de precio sobre el mapa -->
+    <string name="buscar_any_price">Cualquier precio</string>
+    <string name="buscar_price_to">Hasta %1$s</string>
+    <string name="buscar_price_from">Desde %1$s</string>
+    <string name="buscar_price_range">%1$s – %2$s</string>
+    <string name="buscar_price_filter_desc">Filtro de precio: %1$s</string>
+    <string name="buscar_clear_price">Quitar filtro de precio</string>
+    <string name="buscar_more_filters">Más filtros</string>
+
+    <!-- Hoja de casas -->
+    <plurals name="buscar_count_near">
+        <item quantity="one">%d cerca de ti</item>
+        <item quantity="other">%d cerca de ti</item>
+    </plurals>
+    <plurals name="buscar_count_zone">
+        <item quantity="one">%d en esta zona</item>
+        <item quantity="other">%d en esta zona</item>
+    </plurals>
+    <string name="buscar_sort_low">Menor precio</string>
+    <string name="buscar_sort_high">Mayor precio</string>
+    <string name="buscar_move_map">Mueve el mapa para ver casas de otra zona.</string>
+    <string name="buscar_address_distance">%1$s · a %2$s</string>
+    <string name="buscar_address_distance_you">%1$s · a %2$s de ti</string>
+    <string name="buscar_my_location">Tu ubicación</string>
+
+    <!-- Hoja de filtros -->
+    <string name="hoja_filtros_title">Filtros</string>
+    <string name="hoja_filtros_clear">Limpiar</string>
+    <string name="hoja_filtros_close">Cerrar sin aplicar</string>
+    <string name="hoja_filtros_question">¿Cuánto quieres pagar al mes?</string>
+    <string name="hoja_filtros_min">$300 mil</string>
+    <string name="hoja_filtros_max">$3 millones o más</string>
+    <string name="hoja_filtros_more_text">Tipo de vivienda · Habitaciones</string>
+    <string name="hoja_filtros_expanded">Desplegado</string>
+    <string name="hoja_filtros_collapsed">Plegado</string>
+    <string name="hoja_filtros_type">Tipo de vivienda</string>
+    <string name="hoja_filtros_type_all">Todas</string>
+    <plurals name="hoja_filtros_see_map">
+        <item quantity="one">Ver %d en el mapa</item>
+        <item quantity="other">Ver %d en el mapa</item>
+    </plurals>
+    <string name="hoja_filtros_none">Ninguna casa con estos filtros</string>
+    <string name="hoja_filtros_see_list">Ver en lista</string>
+
+    <!-- Primeros pasos del inquilino (682:5456) -->
+    <string name="home_tenant_steps_title">Encuentra tu próximo hogar</string>
+    <string name="home_tenant_steps_search">1. Busca casas cerca de ti</string>
+    <string name="home_tenant_steps_request">2. Solicita y agenda la visita</string>
+    <string name="home_tenant_steps_pay">3. Paga tu arriendo con Nequi</string>
+    <string name="home_tenant_steps_button">Buscar en el mapa</string>
+</resources>

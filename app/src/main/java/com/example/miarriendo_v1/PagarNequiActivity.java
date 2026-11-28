@@ -223,7 +223,9 @@ public class PagarNequiActivity extends AppCompatActivity {
     }
 
     private void actualizarBoton() {
-        btnPay.setEnabled(plan != null && aceptacion != null && cbTerms.isChecked() && celular() != null && !enviando);
+        // Mientras envía sigue en morado (Estado=Cargando) y no responde.
+        btnPay.setEnabled(enviando || plan != null && aceptacion != null && cbTerms.isChecked() && celular() != null);
+        btnPay.setClickable(!enviando);
     }
 
     // ---------- Cobro ----------

@@ -4,15 +4,16 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
-import android.graphics.Bitmap;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
+import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -20,6 +21,10 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -33,8 +38,7 @@ import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.MapStyleOptions;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.ArrayList;
@@ -45,10 +49,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Figma: Actual · App › 06 · Inquilino · Explorar en mapa (rediseño). Se entra desde "Buscar en el mapa" del
- * inicio: ← Volver, buscador y Filtros (con contador) arriba; un pin con el precio por cada propiedad disponible;
- * abajo, la cantidad de arriendos de la zona visible con "Ver lista", o la tarjeta de la propiedad tocada con
- * "Ver propiedad". Los filtros activos se ven como chips y se quitan al tocarlos.
+ * Figma: Inquilino / Buscar · Hoja a media altura (681:5330) y Casa seleccionada (simple) (684:5785). Se entra desde
+ * "Buscar en el mapa" de Primeros pasos. Mapa a pantalla completa con un pin (casita y precio corto) por casa
+ * disponible y "Tu ubicación" (persona) mientras el GPS esté activo. Arriba ← Volver, el filtro de precio (abre la
+ * Hoja de filtros; con un precio se pone morado y su ✕ lo quita) y tune (Más filtros). Abajo la hoja con las casas de
+ * la zona visible ordenadas por precio; al tocar un pin la hoja se baja y sale la tarjeta de esa casa.
  */
 public class InquilinoMapaActivity extends AppCompatActivity implements OnMapReadyCallback {
 
@@ -57,6 +62,9 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
     private static final float ZOOM_CIUDAD = 13f;
     private static final float ZOOM_PROPIEDAD = 16f;
     private static final float ZOOM_UBICACION = 15f;
+    /** Tu ubicación entra en el encuadre inicial solo si hay casas a menos de esta distancia. */
+    private static final float CERCA_METROS = 30_000f;
+    private static final long INTERVALO_GPS_MS = 10_000;
 
     private GoogleMap mapa;
     private FiltrosBusqueda filtros = new FiltrosBusqueda();
@@ -70,40 +78,36 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
     private int generacion;
     private int pendientes;
     private boolean ajustarAlTerminar;
-    private int paddingInferior = -1;
+    private boolean menorPrimero = true;
+    /** Ids de la lista que se ve en la hoja, para no redibujarla si no cambió. */
+    private List<String> enLista = new ArrayList<>();
 
-    private EditText etSearch;
-    private TextView tvFiltersCount, tvCount, tvEmptyTitle, tvEmptyText;
-    private TextView tvSelectedName, tvSelectedPrice, tvSelectedZone, tvSelectedFeatures;
-    private ImageView ivSelectedPhoto;
-    private ChipGroup cgFilters;
-    private View loading, mapContainer, filtersScroll, sheet, sheetSummary, sheetEmpty, cardSelected;
-    private View btnLocate, btnClearFilters;
+    private Marker miMarcador;
+    private LatLng miUbicacion;
+    private LocationManager gps;
+    private final LocationListener alMoverme = this::mostrarMiUbicacion;
 
-    /** Filtros → se aplican aquí mismo sobre el mapa. */
-    private final ActivityResultLauncher<Intent> elegirFiltros =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
-                if (r.getResultCode() != RESULT_OK || r.getData() == null) {
-                    return;
-                }
-                FiltrosBusqueda elegidos = r.getData().getSerializableExtra(FiltrosActivity.EXTRA_FILTROS, FiltrosBusqueda.class);
-                if (elegidos != null) {
-                    filtros = elegidos;
-                    etSearch.setText(filtros.ciudad);
-                    alCambiarFiltros();
-                }
-            });
+    private View loading, mapContainer, topBar, cardSelected, btnLocate, sheet, sheetEmpty, listScroll;
+    private View btnPrice, btnClearPrice, ivPriceExpand;
+    private ImageView ivPriceIcon;
+    private TextView tvPriceFilter, tvFiltersCount, tvCount, tvEmptyText, btnSort;
+    private LinearLayout listHouses;
+    private BottomSheetBehavior<View> hoja;
+    private int insetInferior;
+    /** El permiso se pidió desde el botón Mi ubicación: si se niega, se avisa. */
+    private boolean centrarAlTenerPermiso;
 
     private final ActivityResultLauncher<String[]> pedirUbicacion =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), permisos -> {
                 if (UbicacionActual.tienePermiso(this)) {
-                    centrarEnMiUbicacion();
-                } else {
+                    seguirMiUbicacion(true);
+                } else if (centrarAlTenerPermiso) {
                     Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_LONG).show();
                 }
+                centrarAlTenerPermiso = false;
             });
 
-    /** Con una propiedad seleccionada, "Atrás" primero cierra su tarjeta. */
+    /** Con una casa seleccionada, "Atrás" primero cierra su tarjeta. */
     private final OnBackPressedCallback cerrarTarjeta = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
@@ -116,7 +120,6 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         super.onCreate(savedInstanceState);
         Pantallas.edgeToEdge(this);
         setContentView(R.layout.activity_inquilino_mapa);
-        Pantallas.aplicarInsets(findViewById(R.id.main));
 
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
             startActivity(new Intent(this, LoginActivity.class));
@@ -125,78 +128,68 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         }
         getOnBackPressedDispatcher().addCallback(this, cerrarTarjeta);
 
-        etSearch = findViewById(R.id.et_search);
-        tvFiltersCount = findViewById(R.id.tv_filters_count);
-        cgFilters = findViewById(R.id.cg_filters);
-        filtersScroll = findViewById(R.id.filters_scroll);
         loading = findViewById(R.id.loading);
         mapContainer = findViewById(R.id.map);
-        sheet = findViewById(R.id.sheet);
-        sheetSummary = findViewById(R.id.sheet_summary);
-        sheetEmpty = findViewById(R.id.sheet_empty);
-        tvCount = findViewById(R.id.tv_count);
-        tvEmptyTitle = findViewById(R.id.tv_empty_title);
-        tvEmptyText = findViewById(R.id.tv_empty_text);
-        btnClearFilters = findViewById(R.id.btn_clear_filters);
-        cardSelected = findViewById(R.id.card_selected);
-        ivSelectedPhoto = findViewById(R.id.iv_selected_photo);
-        tvSelectedName = findViewById(R.id.tv_selected_name);
-        tvSelectedPrice = findViewById(R.id.tv_selected_price);
-        tvSelectedZone = findViewById(R.id.tv_selected_zone);
-        tvSelectedFeatures = findViewById(R.id.tv_selected_features);
+        topBar = findViewById(R.id.top_bar);
+        btnPrice = findViewById(R.id.btn_price);
+        ivPriceIcon = findViewById(R.id.iv_price_icon);
+        tvPriceFilter = findViewById(R.id.tv_price_filter);
+        ivPriceExpand = findViewById(R.id.iv_price_expand);
+        btnClearPrice = findViewById(R.id.btn_clear_price);
+        tvFiltersCount = findViewById(R.id.tv_filters_count);
         btnLocate = findViewById(R.id.btn_locate);
+        sheet = findViewById(R.id.sheet);
+        sheetEmpty = findViewById(R.id.sheet_empty);
+        tvEmptyText = findViewById(R.id.tv_empty_text);
+        tvCount = findViewById(R.id.tv_count);
+        btnSort = findViewById(R.id.btn_sort);
+        listScroll = findViewById(R.id.list_scroll);
+        listHouses = findViewById(R.id.list_houses);
+        cardSelected = findViewById(R.id.card_selected);
+        cardSelected.setElevation(dp(4));
+        gps = getSystemService(LocationManager.class);
 
         FiltrosBusqueda recibidos = getIntent().getSerializableExtra(FiltrosActivity.EXTRA_FILTROS, FiltrosBusqueda.class);
         if (recibidos != null) {
             filtros = recibidos;
         }
-        etSearch.setText(filtros.ciudad);
-        mostrarFiltrosActivos();
+        mostrarFiltros();
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
-        etSearch.setOnEditorActionListener((v, accion, evento) -> {
-            if (accion != EditorInfo.IME_ACTION_SEARCH) {
-                return false;
-            }
-            filtros.ciudad = texto(etSearch);
-            ocultarTeclado();
+        btnPrice.setOnClickListener(v -> abrirFiltros(false));
+        btnClearPrice.setOnClickListener(v -> {
+            filtros.precioMin = 0;
+            filtros.precioMax = 0;
             alCambiarFiltros();
-            return true;
         });
-        findViewById(R.id.btn_filters).setOnClickListener(v -> {
-            filtros.ciudad = texto(etSearch);
-            elegirFiltros.launch(new Intent(this, FiltrosActivity.class).putExtra(FiltrosActivity.EXTRA_FILTROS, filtros));
-        });
+        findViewById(R.id.btn_filters).setOnClickListener(v -> abrirFiltros(true));
         btnLocate.setOnClickListener(v -> {
             if (UbicacionActual.tienePermiso(this)) {
-                centrarEnMiUbicacion();
+                seguirMiUbicacion(true);
             } else {
-                pedirUbicacion.launch(new String[]{
-                        Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+                centrarAlTenerPermiso = true;
+                pedirPermiso();
             }
         });
-        findViewById(R.id.btn_see_list).setOnClickListener(v -> {
-            filtros.ciudad = texto(etSearch);
-            startActivity(new Intent(this, ResultadosActivity.class).putExtra(FiltrosActivity.EXTRA_FILTROS, filtros));
+        btnSort.setOnClickListener(v -> {
+            menorPrimero = !menorPrimero;
+            btnSort.setText(menorPrimero ? R.string.buscar_sort_low : R.string.buscar_sort_high);
+            enLista = new ArrayList<>();
+            actualizarLista();
         });
-        btnClearFilters.setOnClickListener(v -> {
+        findViewById(R.id.btn_clear_filters).setOnClickListener(v -> {
             filtros.quitarTodos();
-            etSearch.setText("");
             alCambiarFiltros();
         });
-        findViewById(R.id.btn_close_card).setOnClickListener(v -> deseleccionar());
-        View.OnClickListener irAPropiedad = v -> {
+        cardSelected.setOnClickListener(v -> {
             Propiedad p = visibles.get(seleccionadaId);
             if (p != null) {
                 abrirDetalle(p);
             }
-        };
-        findViewById(R.id.btn_go).setOnClickListener(irAPropiedad);
-        findViewById(R.id.selected_summary).setOnClickListener(irAPropiedad);
-        // El logo de Google queda siempre por encima de la hoja o de la tarjeta.
-        View.OnLayoutChangeListener alCambiarAbajo = (v, l, t, r, b, ol, ot, or, ob) -> actualizarPaddingDelMapa();
-        sheet.addOnLayoutChangeListener(alCambiarAbajo);
-        cardSelected.addOnLayoutChangeListener(alCambiarAbajo);
+        });
+
+        prepararHoja();
+        aplicarInsets();
 
         if (!hayClaveDeMapas()) {
             mostrarSinMapa();
@@ -204,6 +197,23 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         }
         iniciarMapa();
         cargarCatalogo(true);
+        if (!UbicacionActual.tienePermiso(this)) {
+            pedirPermiso();
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (mapa != null && UbicacionActual.tienePermiso(this)) {
+            seguirMiUbicacion(false);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        gps.removeUpdates(alMoverme);
     }
 
     @Override
@@ -212,6 +222,86 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         // Al volver se recarga por si cambió alguna propiedad (precio, disponibilidad).
         if (mapa != null && catalogoCargado) {
             cargarCatalogo(false);
+        }
+    }
+
+    private void pedirPermiso() {
+        pedirUbicacion.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+    }
+
+    // ---------- Bordes del sistema y hoja ----------
+
+    /** El mapa va bajo la barra de estado; la barra superior y la hoja dejan sitio a las barras del sistema. */
+    private void aplicarInsets() {
+        int arriba = topBar.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets barras = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            topBar.setPadding(topBar.getPaddingLeft(), arriba + barras.top, topBar.getPaddingRight(), topBar.getPaddingBottom());
+            insetInferior = barras.bottom;
+            listScroll.setPadding(0, 0, 0, barras.bottom);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) cardSelected.getLayoutParams();
+            lp.bottomMargin = dp(16) + barras.bottom;
+            cardSelected.setLayoutParams(lp);
+            hoja.setPeekHeight(dp(96) + barras.bottom);
+            topBar.post(() -> hoja.setExpandedOffset(topBar.getBottom()));
+            return insets;
+        });
+    }
+
+    private void prepararHoja() {
+        hoja = BottomSheetBehavior.from(sheet);
+        hoja.setHideable(true);
+        hoja.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
+        hoja.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(View vista, int estado) {
+                if (estado == BottomSheetBehavior.STATE_HIDDEN && seleccionadaId == null) {
+                    // Solo se esconde para la tarjeta: si el usuario la arrastra del todo, vuelve plegada.
+                    hoja.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                }
+                if (estado != BottomSheetBehavior.STATE_DRAGGING && estado != BottomSheetBehavior.STATE_SETTLING) {
+                    actualizarPaddingDelMapa();
+                }
+            }
+
+            @Override
+            public void onSlide(View vista, float desplazamiento) {
+                moverBotonUbicacion();
+            }
+        });
+        View.OnLayoutChangeListener alCambiar = (v, l, t, r, b, ol, ot, or, ob) -> {
+            moverBotonUbicacion();
+            actualizarPaddingDelMapa();
+        };
+        sheet.addOnLayoutChangeListener(alCambiar);
+        cardSelected.addOnLayoutChangeListener(alCambiar);
+    }
+
+    /** Lo que tapa el mapa por abajo: la tarjeta, o la hoja hasta la mitad de la pantalla como mucho. */
+    private int altoAbajo() {
+        View raiz = findViewById(R.id.main);
+        if (cardSelected.getVisibility() == View.VISIBLE) {
+            return raiz.getHeight() - cardSelected.getTop();
+        }
+        return Math.min(raiz.getHeight() - sheet.getTop(), raiz.getHeight() / 2);
+    }
+
+    /** Mi ubicación siempre visible: justo encima de la tarjeta o de la hoja (la sigue mientras se arrastra). */
+    private void moverBotonUbicacion() {
+        btnLocate.setTranslationY(-(altoAbajo() + dp(16)));
+    }
+
+    private int paddingInferior = -1;
+
+    /** El mapa deja libre el espacio que tapa la hoja o la tarjeta: ahí queda el logo de Google. */
+    private void actualizarPaddingDelMapa() {
+        if (mapa == null) {
+            return;
+        }
+        int inferior = Math.max(0, altoAbajo());
+        if (inferior != paddingInferior) {
+            paddingInferior = inferior;
+            mapa.setPadding(0, topBar.getBottom(), 0, inferior);
         }
     }
 
@@ -251,7 +341,6 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
     }
 
     @Override
-    @SuppressWarnings("MissingPermission")
     public void onMapReady(GoogleMap googleMap) {
         mapa = googleMap;
         try {
@@ -265,9 +354,6 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         ui.setZoomControlsEnabled(false);
         ui.setTiltGesturesEnabled(false);
         ui.setIndoorLevelPickerEnabled(false);
-        if (UbicacionActual.tienePermiso(this)) {
-            mapa.setMyLocationEnabled(true);
-        }
         mapa.setOnMarkerClickListener(marcador -> {
             if (marcador.getTag() instanceof String) {
                 seleccionar((String) marcador.getTag());
@@ -275,9 +361,73 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
             return true;
         });
         mapa.setOnMapClickListener(posicion -> deseleccionar());
-        // La cantidad de la hoja es la de la parte visible: se recalcula cada vez que el mapa se detiene.
-        mapa.setOnCameraIdleListener(this::actualizarCantidad);
+        // La lista de la hoja es la de la parte visible: se recalcula cada vez que el mapa se detiene.
+        mapa.setOnCameraIdleListener(this::actualizarLista);
+        actualizarPaddingDelMapa();
+        if (UbicacionActual.tienePermiso(this)) {
+            seguirMiUbicacion(false);
+        }
         mostrarPropiedades(true);
+    }
+
+    // ---------- Tu ubicación ----------
+
+    /**
+     * Dibuja la persona y la mantiene al día mientras la pantalla esté abierta.
+     * @param centrar acerca el mapa a la ubicación (botón Mi ubicación).
+     */
+    @SuppressWarnings("MissingPermission")
+    private void seguirMiUbicacion(boolean centrar) {
+        if (mapa == null) {
+            return;
+        }
+        UbicacionActual.obtener(this, ubicacion -> {
+            if (ubicacion == null) {
+                if (centrar) {
+                    Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
+            mostrarMiUbicacion(ubicacion);
+            if (centrar) {
+                mapa.animateCamera(CameraUpdateFactory.newLatLngZoom(miUbicacion, ZOOM_UBICACION));
+            }
+        });
+        gps.removeUpdates(alMoverme);
+        for (String proveedor : new String[]{LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER,
+                LocationManager.NETWORK_PROVIDER}) {
+            if (gps.isProviderEnabled(proveedor)) {
+                gps.requestLocationUpdates(proveedor, INTERVALO_GPS_MS, 10f, alMoverme, getMainLooper());
+                break;
+            }
+        }
+    }
+
+    private void mostrarMiUbicacion(Location ubicacion) {
+        if (mapa == null || isDestroyed()) {
+            return;
+        }
+        boolean primera = miUbicacion == null;
+        miUbicacion = new LatLng(ubicacion.getLatitude(), ubicacion.getLongitude());
+        if (miMarcador == null) {
+            MarcadoresMapa.Pin pin = MarcadoresMapa.persona(this);
+            miMarcador = mapa.addMarker(new MarkerOptions()
+                    .position(miUbicacion)
+                    .icon(pin.icono)
+                    .anchor(pin.anclaX, pin.anclaY)
+                    .zIndex(2f)
+                    .title(getString(R.string.buscar_my_location)));
+        } else {
+            miMarcador.setPosition(miUbicacion);
+        }
+        if (primera) {
+            // Con la ubicación ya se pueden mostrar distancias y "cerca de ti".
+            enLista = new ArrayList<>();
+            actualizarLista();
+            if (seleccionadaId != null) {
+                mostrarTarjeta(visibles.get(seleccionadaId));
+            }
+        }
     }
 
     // ---------- Propiedades ----------
@@ -309,8 +459,26 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         });
     }
 
+    private void abrirFiltros(boolean masFiltros) {
+        HojaFiltros.mostrar(this, filtros, catalogo, masFiltros, new HojaFiltros.AlElegir() {
+            @Override
+            public void enMapa(FiltrosBusqueda elegidos) {
+                filtros = elegidos;
+                alCambiarFiltros();
+            }
+
+            @Override
+            public void enLista(FiltrosBusqueda elegidos) {
+                filtros = elegidos;
+                alCambiarFiltros();
+                startActivity(new Intent(InquilinoMapaActivity.this, ResultadosActivity.class)
+                        .putExtra(FiltrosActivity.EXTRA_FILTROS, filtros));
+            }
+        });
+    }
+
     private void alCambiarFiltros() {
-        mostrarFiltrosActivos();
+        mostrarFiltros();
         mostrarPropiedades(true);
     }
 
@@ -341,7 +509,8 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         } else if (seleccionadaId != null) {
             mostrarTarjeta(visibles.get(seleccionadaId));
         }
-        actualizarAbajo();
+        enLista = new ArrayList<>();
+        actualizarLista();
 
         List<Propiedad> porUbicar = new ArrayList<>();
         for (Propiedad p : lista) {
@@ -389,7 +558,8 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
             ajustarAlTerminar = false;
             ajustarCamara();
         }
-        actualizarCantidad();
+        enLista = new ArrayList<>();
+        actualizarLista();
     }
 
     private void limpiarMarcadores() {
@@ -399,94 +569,121 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         marcadores.clear();
     }
 
-    /** Encuadra todos los pines; con uno solo, se acerca a él. */
+    /** Encuadra todos los pines (y tu ubicación si hay casas cerca); con uno solo, se acerca a él. */
     private void ajustarCamara() {
         if (mapa == null || marcadores.isEmpty()) {
             return;
         }
-        int ancho = mapContainer.getWidth();
-        int alto = mapContainer.getHeight();
-        if (ancho == 0 || alto == 0) {
+        if (mapContainer.getWidth() == 0) {
             mapContainer.post(this::ajustarCamara);
             return;
         }
-        if (marcadores.size() == 1) {
+        LatLngBounds.Builder limites = new LatLngBounds.Builder();
+        boolean conmigo = false;
+        for (Marker marcador : marcadores.values()) {
+            limites.include(marcador.getPosition());
+            conmigo |= miUbicacion != null && distancia(miUbicacion, marcador.getPosition()) < CERCA_METROS;
+        }
+        if (conmigo) {
+            limites.include(miUbicacion);
+        }
+        if (marcadores.size() == 1 && !conmigo) {
             LatLng unica = marcadores.values().iterator().next().getPosition();
             mapa.animateCamera(CameraUpdateFactory.newLatLngZoom(unica, ZOOM_PROPIEDAD));
             return;
         }
-        LatLngBounds.Builder limites = new LatLngBounds.Builder();
-        for (Marker marcador : marcadores.values()) {
-            limites.include(marcador.getPosition());
-        }
-        // El encuadre se calcula sobre la parte que no tapa la hoja o la tarjeta.
-        int altoVisible = Math.max(alto / 2, alto - Math.max(0, paddingInferior));
-        int margen = Math.min(dp(72), Math.min(ancho, altoVisible) / 4);
-        mapa.animateCamera(CameraUpdateFactory.newLatLngBounds(limites.build(), ancho, altoVisible, margen));
+        // El padding del mapa ya descuenta la barra de arriba y la hoja.
+        mapa.animateCamera(CameraUpdateFactory.newLatLngBounds(limites.build(), dp(56)));
     }
 
-    // ---------- Filtros activos ----------
+    // ---------- Filtros ----------
 
-    /** Contador en Filtros y un chip por filtro aplicado; tocar el chip quita ese filtro. */
-    private void mostrarFiltrosActivos() {
-        List<FiltrosBusqueda.Activo> activos = filtros.activos(this);
-        int n = activos.size();
-        tvFiltersCount.setVisibility(n == 0 ? View.GONE : View.VISIBLE);
-        tvFiltersCount.setText(String.valueOf(n));
-        findViewById(R.id.btn_filters).setContentDescription(n == 0 ? getString(R.string.tenant_filters)
-                : getResources().getQuantityString(R.plurals.map_filters_active, n, n));
+    /** Píldora de precio (blanca o morada con ✕) y número de los demás filtros sobre tune. */
+    private void mostrarFiltros() {
+        boolean conPrecio = filtros.tienePrecio();
+        String texto = HojaFiltros.textoPrecio(this, filtros, true);
+        tvPriceFilter.setText(texto);
+        btnPrice.setContentDescription(getString(R.string.buscar_price_filter_desc, texto));
+        btnPrice.setBackgroundTintList(conPrecio ? ColorStateList.valueOf(color(R.color.brand_primary)) : null);
+        tvPriceFilter.setTextColor(color(conPrecio ? R.color.brand_on_primary : R.color.text_primary));
+        ivPriceIcon.setImageTintList(ColorStateList.valueOf(color(conPrecio ? R.color.brand_on_primary : R.color.brand_primary)));
+        ivPriceExpand.setVisibility(conPrecio ? View.GONE : View.VISIBLE);
+        btnClearPrice.setVisibility(conPrecio ? View.VISIBLE : View.GONE);
 
-        cgFilters.removeAllViews();
-        filtersScroll.setVisibility(n == 0 ? View.GONE : View.VISIBLE);
-        LayoutInflater inflater = LayoutInflater.from(this);
-        for (FiltrosBusqueda.Activo activo : activos) {
-            Chip chip = (Chip) inflater.inflate(R.layout.item_filtro_quitable, cgFilters, false);
-            chip.setText(activo.etiqueta);
-            chip.setContentDescription(getString(R.string.map_remove_filter, activo.etiqueta));
-            View.OnClickListener quitar = v -> {
-                activo.quitar.run();
-                alCambiarFiltros();
-            };
-            chip.setOnClickListener(quitar);
-            chip.setOnCloseIconClickListener(quitar);
-            cgFilters.addView(chip);
-        }
+        int otros = filtros.otrosActivos();
+        tvFiltersCount.setVisibility(otros == 0 ? View.GONE : View.VISIBLE);
+        tvFiltersCount.setText(String.valueOf(otros));
     }
 
-    // ---------- Hoja inferior y selección ----------
+    // ---------- Hoja de casas y selección ----------
 
-    /** Abajo se ve la tarjeta si hay una propiedad seleccionada; si no, la hoja (cantidad o sin resultados). */
-    private void actualizarAbajo() {
-        boolean haySeleccion = seleccionadaId != null;
+    /** Casas con pin en la parte visible del mapa, por precio. Sin casas en ningún lado: aviso para quitar filtros. */
+    private void actualizarLista() {
+        if (mapa == null || !catalogoCargado) {
+            return;
+        }
         boolean vacio = visibles.isEmpty();
-        cardSelected.setVisibility(haySeleccion ? View.VISIBLE : View.GONE);
-        sheet.setVisibility(haySeleccion ? View.GONE : View.VISIBLE);
-        sheetSummary.setVisibility(vacio ? View.GONE : View.VISIBLE);
         sheetEmpty.setVisibility(vacio ? View.VISIBLE : View.GONE);
         if (vacio) {
             boolean sinCatalogo = catalogo.isEmpty();
-            tvEmptyTitle.setText(sinCatalogo ? R.string.map_empty_title : R.string.map_empty_filters_title);
+            tvCount.setText(sinCatalogo ? R.string.map_empty_title : R.string.map_empty_filters_title);
             tvEmptyText.setText(sinCatalogo ? R.string.tenant_empty : R.string.map_empty_filters_text);
-            btnClearFilters.setVisibility(sinCatalogo ? View.GONE : View.VISIBLE);
-        }
-        cerrarTarjeta.setEnabled(haySeleccion);
-        actualizarCantidad();
-    }
-
-    /** "N arriendos en esta zona" (o "con tus filtros"): los pines que caen en la parte visible del mapa. */
-    private void actualizarCantidad() {
-        if (mapa == null || visibles.isEmpty()) {
+            findViewById(R.id.btn_clear_filters).setVisibility(sinCatalogo ? View.GONE : View.VISIBLE);
+            listHouses.removeAllViews();
+            enLista = new ArrayList<>();
             return;
         }
+
         LatLngBounds zona = mapa.getProjection().getVisibleRegion().latLngBounds;
-        int enZona = 0;
-        for (Marker marcador : marcadores.values()) {
-            if (zona.contains(marcador.getPosition())) {
-                enZona++;
+        List<Propiedad> enZona = new ArrayList<>();
+        for (Map.Entry<String, Marker> e : marcadores.entrySet()) {
+            Propiedad p = visibles.get(e.getKey());
+            if (p != null && zona.contains(e.getValue().getPosition())) {
+                enZona.add(p);
             }
         }
-        int plural = filtros.activos(this).isEmpty() ? R.plurals.map_count_zone : R.plurals.map_count_filtered;
-        tvCount.setText(getResources().getQuantityString(plural, enZona, enZona));
+        enZona.sort((a, b) -> menorPrimero ? Long.compare(a.precio, b.precio) : Long.compare(b.precio, a.precio));
+        int n = enZona.size();
+        tvCount.setText(getResources().getQuantityString(
+                miUbicacion != null ? R.plurals.buscar_count_near : R.plurals.buscar_count_zone, n, n));
+
+        List<String> ids = new ArrayList<>();
+        for (Propiedad p : enZona) {
+            ids.add(p.id);
+        }
+        if (ids.equals(enLista)) {
+            return;
+        }
+        enLista = ids;
+        listHouses.removeAllViews();
+        if (enZona.isEmpty()) {
+            TextView aviso = new TextView(this);
+            aviso.setText(R.string.buscar_move_map);
+            aviso.setTextAppearance(R.style.TextAppearance_Miarriendo_BodySmall);
+            aviso.setTextColor(color(R.color.text_secondary));
+            listHouses.addView(aviso);
+            return;
+        }
+        for (int i = 0; i < enZona.size(); i++) {
+            Propiedad p = enZona.get(i);
+            View tarjeta = TarjetasPropiedad.compacta(this, listHouses, p, v -> abrirDetalle(p));
+            ponerDireccion(tarjeta, p, false);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tarjeta.getLayoutParams();
+            lp.topMargin = i == 0 ? 0 : dp(12);
+            listHouses.addView(tarjeta, lp);
+        }
+    }
+
+    /** "Calle 18 #10-22 · a 400 m" (en la tarjeta del mapa: "… de ti"). Sin tu ubicación, solo la dirección. */
+    private void ponerDireccion(View tarjeta, Propiedad p, boolean deTi) {
+        Marker marcador = marcadores.get(p.id);
+        if (miUbicacion == null || marcador == null) {
+            return;
+        }
+        String metros = Formato.distancia(distancia(miUbicacion, marcador.getPosition()));
+        String direccion = noVacio(p.direccion) ? p.direccion : p.direccionCompleta();
+        ((TextView) tarjeta.findViewById(R.id.tv_address)).setText(getString(
+                deTi ? R.string.buscar_address_distance_you : R.string.buscar_address_distance, direccion, metros));
     }
 
     private void seleccionar(String id) {
@@ -501,7 +698,9 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         }
         marcarMarcador(id, true);
         mostrarTarjeta(p);
-        actualizarAbajo();
+        cardSelected.setVisibility(View.VISIBLE);
+        hoja.setState(BottomSheetBehavior.STATE_HIDDEN);
+        cerrarTarjeta.setEnabled(true);
         Marker marcador = marcadores.get(id);
         if (marcador != null) {
             LatLng destino = marcador.getPosition();
@@ -520,7 +719,9 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         }
         seleccionadaId = null;
         marcarMarcador(anterior, false);
-        actualizarAbajo();
+        cardSelected.setVisibility(View.GONE);
+        hoja.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
+        cerrarTarjeta.setEnabled(false);
     }
 
     private void marcarMarcador(String id, boolean seleccionada) {
@@ -535,85 +736,30 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
         marcador.setZIndex(seleccionada ? 1f : 0f);
     }
 
-    /** Mapa / Tarjeta seleccionada: foto, nombre, precio, zona aproximada y características. */
+    /** Casa seleccionada: OwnerPropertyCard con la distancia a ti y el precio completo. */
     private void mostrarTarjeta(Propiedad p) {
-        Bitmap portada = FotosCodec.desdeBase64(p.portada);
-        if (portada != null) {
-            ivSelectedPhoto.setImageTintList(null);
-            ivSelectedPhoto.setPadding(0, 0, 0, 0);
-            ivSelectedPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            ivSelectedPhoto.setImageBitmap(portada);
-        } else {
-            int margen = dp(28);
-            ivSelectedPhoto.setImageTintList(getColorStateList(R.color.brand_primary));
-            ivSelectedPhoto.setPadding(margen, margen, margen, margen);
-            ivSelectedPhoto.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            ivSelectedPhoto.setImageResource(R.drawable.ic_home_work);
-        }
-        tvSelectedName.setText(p.tituloPublico());
-        tvSelectedPrice.setText(getString(R.string.map_price_month, Propiedad.formatearMiles(p.precio)));
-        String zona = noVacio(p.barrio) ? p.barrio : p.ciudad;
-        tvSelectedZone.setText(getString(R.string.map_zone_approx, zona == null ? "" : zona));
-        tvSelectedZone.setVisibility(noVacio(zona) ? View.VISIBLE : View.GONE);
-
-        List<String> datos = new ArrayList<>();
-        if (p.habitaciones > 0) {
-            datos.add(getString(R.string.filter_chip_bedrooms, String.valueOf(p.habitaciones)));
-        }
-        if (p.banos > 0) {
-            datos.add(getResources().getQuantityString(R.plurals.stat_bathrooms, p.banos, p.banos));
-        }
-        String area = TarjetasPropiedad.area(this, p);
-        if (area != null) {
-            datos.add(area);
-        }
-        tvSelectedFeatures.setText(String.join(" · ", datos));
-        tvSelectedFeatures.setVisibility(datos.isEmpty() ? View.GONE : View.VISIBLE);
-    }
-
-    /** El mapa deja libre el espacio que tapa la hoja o la tarjeta: ahí quedan el logo de Google y Mi ubicación. */
-    private void actualizarPaddingDelMapa() {
-        if (mapa == null) {
+        if (p == null) {
             return;
         }
-        int inferior = 0;
-        if (cardSelected.getVisibility() == View.VISIBLE) {
-            inferior = cardSelected.getHeight();
-        } else if (sheet.getVisibility() == View.VISIBLE) {
-            inferior = sheet.getHeight();
-        }
-        if (inferior != paddingInferior) {
-            paddingInferior = inferior;
-            mapa.setPadding(0, 0, 0, inferior);
-        }
+        TarjetasPropiedad.compacta(this, cardSelected, p);
+        ponerDireccion(cardSelected, p, true);
     }
 
-    // ---------- Ubicación y navegación ----------
-
-    @SuppressWarnings("MissingPermission")
-    private void centrarEnMiUbicacion() {
-        if (mapa != null) {
-            mapa.setMyLocationEnabled(true);
-        }
-        UbicacionActual.obtener(this, ubicacion -> {
-            if (ubicacion == null || mapa == null) {
-                Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_LONG).show();
-                return;
-            }
-            mapa.animateCamera(CameraUpdateFactory.newLatLngZoom(
-                    new LatLng(ubicacion.getLatitude(), ubicacion.getLongitude()), ZOOM_UBICACION));
-        });
-    }
+    // ---------- Navegación y utilidades ----------
 
     private void abrirDetalle(Propiedad p) {
         startActivity(new Intent(this, DetalleArriendoActivity.class)
                 .putExtra(DetalleArriendoActivity.EXTRA_PROPIEDAD_ID, p.id));
     }
 
-    private void ocultarTeclado() {
-        InputMethodManager teclado = getSystemService(InputMethodManager.class);
-        teclado.hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
-        etSearch.clearFocus();
+    private static float distancia(LatLng a, LatLng b) {
+        float[] r = new float[1];
+        Location.distanceBetween(a.latitude, a.longitude, b.latitude, b.longitude, r);
+        return r[0];
+    }
+
+    private int color(int id) {
+        return ContextCompat.getColor(this, id);
     }
 
     private int dp(float valor) {
@@ -622,9 +768,5 @@ public class InquilinoMapaActivity extends AppCompatActivity implements OnMapRea
 
     private static boolean noVacio(String texto) {
         return texto != null && !texto.trim().isEmpty();
-    }
-
-    private static String texto(EditText editText) {
-        return editText.getText() == null ? "" : editText.getText().toString().trim();
     }
 }

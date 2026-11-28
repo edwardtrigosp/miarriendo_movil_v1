@@ -30,6 +30,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -55,10 +56,12 @@ import java.util.concurrent.Executors;
 public class PublicarPropiedadActivity extends AppCompatActivity {
 
     private static final int TOTAL_PASOS = 5;
+    private static final int PASO_FOTOS = 3;
+    private static final int[] TITULOS = {R.string.publish_step1_title, R.string.publish_step2_title,
+            R.string.publish_step3_title, R.string.publish_step4_title, R.string.publish_step5_title};
     private static final int MAX_FOTOS = 10;
     private static final int FOTOS_POR_FILA = 3;
     private static final int[] DURACIONES_MESES = {3, 6, 12, 24};
-    private static final int DURACION_POR_DEFECTO = 6;
 
     private ViewFlipper flipper;
     private MaterialButton btnNext;
@@ -82,8 +85,9 @@ public class PublicarPropiedadActivity extends AppCompatActivity {
     private final ExecutorService miniaturas = Executors.newSingleThreadExecutor();
     // Paso 5
     private MaterialAutoCompleteTextView etDuration, etAvailability;
-    private TextInputEditText etDeposit, etClauses;
-    private int duracionMeses = DURACION_POR_DEFECTO;
+    private TextInputEditText etClauses;
+    /** 0 mientras no se elija. */
+    private int duracionMeses;
     private String disponibilidad = Propiedad.DISPONIBILIDAD_INMEDIATA;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> elegirFotos =
@@ -125,6 +129,10 @@ public class PublicarPropiedadActivity extends AppCompatActivity {
         });
         btnNext.setOnClickListener(v -> siguiente());
 
+        Pantallas.limpiarErrorAlEscribir(findViewById(R.id.til_title), findViewById(R.id.til_city),
+                findViewById(R.id.til_address), findViewById(R.id.til_bedrooms), findViewById(R.id.til_bathrooms),
+                findViewById(R.id.til_area), findViewById(R.id.til_price));
+        findViewById(R.id.btn_skip).setOnClickListener(v -> mostrarPaso(PASO_FOTOS + 1));
         mostrarPaso(0);
     }
 
@@ -133,7 +141,11 @@ public class PublicarPropiedadActivity extends AppCompatActivity {
     private void mostrarPaso(int nuevoPaso) {
         paso = nuevoPaso;
         flipper.setDisplayedChild(paso);
+        ((TextView) findViewById(R.id.tv_step_title)).setText(TITULOS[paso]);
+        ((TextView) findViewById(R.id.tv_step_label)).setText(getString(R.string.publish_step_of, paso + 1, TOTAL_PASOS));
+        ((LinearProgressIndicator) findViewById(R.id.step_progress)).setProgressCompat(paso + 1, true);
         btnNext.setText(paso == TOTAL_PASOS - 1 ? R.string.publish_submit : R.string.publish_continue);
+        findViewById(R.id.btn_skip).setVisibility(paso == PASO_FOTOS ? View.VISIBLE : View.GONE);
     }
 
     private void volver() {
@@ -185,6 +197,10 @@ public class PublicarPropiedadActivity extends AppCompatActivity {
                         && requerirEntero(tilBathrooms, etBathrooms)
                         && validarArea()
                         && validarPrecio();
+            case 4:
+                TextInputLayout duracion = findViewById(R.id.til_duration);
+                duracion.setError(duracionMeses == 0 ? getString(R.string.duration_choose) : null);
+                return duracionMeses != 0;
             default:
                 return true;
         }
@@ -438,9 +454,7 @@ public class PublicarPropiedadActivity extends AppCompatActivity {
     private void configurarPaso5() {
         etDuration = findViewById(R.id.et_duration);
         etAvailability = findViewById(R.id.et_availability);
-        etDeposit = findViewById(R.id.et_deposit);
         etClauses = findViewById(R.id.et_clauses);
-        etDeposit.addTextChangedListener(new MilesTextWatcher(etDeposit));
         configurarConsejo(findViewById(R.id.tip_contract), R.string.tip_contract);
 
         String[] duraciones = new String[DURACIONES_MESES.length];
@@ -448,8 +462,11 @@ public class PublicarPropiedadActivity extends AppCompatActivity {
             duraciones[i] = getString(R.string.duration_months, DURACIONES_MESES[i]);
         }
         etDuration.setAdapter(new ArrayAdapter<>(this, R.layout.item_dropdown, duraciones));
-        etDuration.setText(getString(R.string.duration_months, DURACION_POR_DEFECTO), false);
-        etDuration.setOnItemClickListener((parent, view, pos, id) -> duracionMeses = DURACIONES_MESES[pos]);
+        TextInputLayout tilDuration = findViewById(R.id.til_duration);
+        etDuration.setOnItemClickListener((parent, view, pos, id) -> {
+            duracionMeses = DURACIONES_MESES[pos];
+            tilDuration.setError(null);
+        });
 
         String[] opciones = {getString(R.string.availability_now), getString(R.string.availability_pick)};
         etAvailability.setAdapter(new ArrayAdapter<>(this, R.layout.item_dropdown, opciones));
@@ -521,7 +538,6 @@ public class PublicarPropiedadActivity extends AppCompatActivity {
         }
 
         p.duracionMeses = duracionMeses;
-        p.deposito = MilesTextWatcher.valor(etDeposit.getText());
         p.disponibilidad = disponibilidad;
         p.clausulas = texto(etClauses);
 

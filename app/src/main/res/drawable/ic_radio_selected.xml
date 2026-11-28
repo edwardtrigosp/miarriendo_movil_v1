@@ -6,13 +6,13 @@
     android:viewportWidth="20"
     android:viewportHeight="20">
     <path
-        android:fillColor="#FAF8FF"
+        android:fillColor="@color/surface_background"
         android:pathData="M1,10a9,9 0,1 0,18 0a9,9 0,1 0,-18 0z" />
     <path
         android:pathData="M1,10a9,9 0,1 0,18 0a9,9 0,1 0,-18 0z"
         android:strokeWidth="2"
-        android:strokeColor="#7C3AED" />
+        android:strokeColor="@color/brand_primary" />
     <path
-        android:fillColor="#7C3AED"
+        android:fillColor="@color/brand_primary"
         android:pathData="M5,10a5,5 0,1 0,10 0a5,5 0,1 0,-10 0z" />
 </vector>

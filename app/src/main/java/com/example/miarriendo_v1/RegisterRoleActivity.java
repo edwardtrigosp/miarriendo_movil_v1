@@ -78,7 +78,7 @@ public class RegisterRoleActivity extends AppCompatActivity {
         String nombre = espacio > 0 ? nombreCompleto.substring(0, espacio) : nombreCompleto;
         String apellido = espacio > 0 ? nombreCompleto.substring(espacio + 1).trim() : "";
 
-        btnCreateAccount.setEnabled(false);
+        btnCreateAccount.setClickable(false);
 
         // Firebase Auth guarda la contraseña de forma segura; en la base solo va el perfil.
         FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password)
@@ -90,17 +90,17 @@ public class RegisterRoleActivity extends AppCompatActivity {
                     FirebaseDatabase.getInstance().getReference("usuarios").child(uid).setValue(usuario)
                             .addOnSuccessListener(aVoid -> {
                                 Toast.makeText(this, R.string.register_success, Toast.LENGTH_SHORT).show();
-                                btnCreateAccount.setEnabled(true);
+                                btnCreateAccount.setClickable(true);
                                 Pantallas.abrirInicio(this);
                             })
                             .addOnFailureListener(e -> {
-                                btnCreateAccount.setEnabled(true);
+                                btnCreateAccount.setClickable(true);
                                 Toast.makeText(this, getString(R.string.register_error, e.getMessage()),
                                         Toast.LENGTH_LONG).show();
                             });
                 })
                 .addOnFailureListener(e -> {
-                    btnCreateAccount.setEnabled(true);
+                    btnCreateAccount.setClickable(true);
                     Toast.makeText(this, AuthErrors.mensaje(this, e), Toast.LENGTH_LONG).show();
                 });
     }

@@ -13,7 +13,8 @@
     <ImageView
         style="@style/Widget.Miarriendo.IconCircle"
         android:src="@drawable/ic_receipt_long"
-        app:tint="@color/brand_on_container" />
+        app:tint="@color/brand_on_container"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -35,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
             tools:text="Pagado el 3 sep · PSE" />
     </LinearLayout>

@@ -21,7 +21,7 @@ final class DatosInicio {
     final Map<String, List<Cuota>> cuotas;
     /** El propietario registró una cuenta bancaria completa para recibir las transferencias. */
     final boolean tieneCuenta;
-    /** Propietario: daños que le reportaron sus inquilinos. Vacía para el inquilino. */
+    /** Propietario: daños que le reportaron sus inquilinos. Inquilino: los que envió. */
     final List<ReporteDano> reportes;
 
     DatosInicio(String rol, List<Propiedad> propiedades, List<SolicitudArriendo> solicitudes) {

@@ -97,7 +97,7 @@ public class PropiedadDetalleActivity extends AppCompatActivity {
     // ---------- Property Info + Tenant Section ----------
 
     private void mostrarPropiedad(Propiedad p) {
-        ((TextView) findViewById(R.id.tv_title)).setText(p.nombreParaTarjeta());
+        ((TextView) findViewById(R.id.tv_title)).setText(p.tituloPublico());
         ((TextView) findViewById(R.id.tv_address)).setText(p.direccionCompleta());
         ((TextView) findViewById(R.id.tv_price))
                 .setText(getString(R.string.owner_price_month, Propiedad.formatearMiles(p.precio)));

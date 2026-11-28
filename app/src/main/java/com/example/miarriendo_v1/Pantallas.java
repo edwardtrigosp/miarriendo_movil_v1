@@ -1,5 +1,10 @@
 package com.example.miarriendo_v1;
 
+import com.google.android.material.textfield.TextInputLayout;
+import android.widget.EditText;
+import android.text.TextWatcher;
+import android.text.Editable;
+import android.graphics.Rect;
 import android.content.Intent;
 import android.graphics.Color;
 import android.view.View;
@@ -22,14 +27,35 @@ final class Pantallas {
     private Pantallas() {
     }
 
-    /**
-     * Activa edge-to-edge con iconos oscuros en las barras del sistema (el diseño es claro),
-     * aunque el teléfono esté en modo oscuro.
-     */
+    /** Activa edge-to-edge; los íconos de las barras del sistema siguen el modo claro u oscuro. */
     static void edgeToEdge(ComponentActivity activity) {
         EdgeToEdge.enable(activity,
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT));
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT));
+    }
+
+    /** El error de un campo desaparece en cuanto la persona lo corrige. */
+    static void limpiarErrorAlEscribir(TextInputLayout... campos) {
+        for (TextInputLayout campo : campos) {
+            EditText entrada = campo.getEditText();
+            if (entrada == null) {
+                continue;
+            }
+            entrada.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    campo.setError(null);
+                }
+            });
+        }
     }
 
     /** Deja el contenido fuera de la barra de estado y de navegación (edge-to-edge). */
@@ -37,6 +63,15 @@ final class Pantallas {
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            if (insets.isVisible(WindowInsetsCompat.Type.ime())) {
+                // Al salir el teclado, el campo en el que se escribe queda a la vista.
+                v.post(() -> {
+                    View campo = v.findFocus();
+                    if (campo instanceof EditText) {
+                        campo.requestRectangleOnScreen(new Rect(0, 0, campo.getWidth(), campo.getHeight()), false);
+                    }
+                });
+            }
             return insets;
         });
     }

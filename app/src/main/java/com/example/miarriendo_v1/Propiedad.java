@@ -47,11 +47,10 @@ public class Propiedad implements Serializable {
 
     // Paso 5
     public int duracionMeses;
-    public long deposito;
     /** "inmediata" o una fecha en formato yyyy-MM-dd. */
     public String disponibilidad;
     public String clausulas;
-    /** Día del mes (1 a 28) en que vence cada cuota; 0 si no se definió (vence el día en que empieza el arriendo). */
+    /** Día del mes (1 a 28) en que vence cada cuota; 0 si no se definió (la primera vence 5 días después de aceptar). */
     public int diaDePago;
 
     // Estado del arriendo

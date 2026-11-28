@@ -10,7 +10,7 @@
     android:max="100"
     app:indicatorColor="@color/brand_primary"
     app:indicatorTrackGapSize="0dp"
-    app:trackColor="@color/brand_container"
+    app:trackColor="@color/progress_track"
     app:trackCornerRadius="4dp"
     app:trackStopIndicatorSize="0dp"
     app:trackThickness="8dp"

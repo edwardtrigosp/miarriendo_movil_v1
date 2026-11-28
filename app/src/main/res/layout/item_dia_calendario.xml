@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Un día del Calendario de visita: círculo de 34 con el número en Body / Small -->
+<!-- Un día del Calendario de visita: celda de 48 de alto con círculo de 40 y el número en Body / Small -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="@dimen/calendario_dia"

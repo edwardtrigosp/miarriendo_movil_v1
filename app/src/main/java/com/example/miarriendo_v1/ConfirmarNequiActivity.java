@@ -141,7 +141,7 @@ public class ConfirmarNequiActivity extends AppCompatActivity {
         }
         consultando = true;
         if (manual) {
-            btnCheck.setEnabled(false);
+            btnCheck.setClickable(false);
             btnCheck.setText(R.string.waiting_checking);
         }
         String ruta = "/api/pagos/" + propiedadId + "/" + cuotaId + "/abonos/" + numeroAbono + "/estado";
@@ -176,7 +176,7 @@ public class ConfirmarNequiActivity extends AppCompatActivity {
     }
 
     private void restaurarBoton() {
-        btnCheck.setEnabled(true);
+        btnCheck.setClickable(true);
         btnCheck.setText(R.string.waiting_check);
     }
 

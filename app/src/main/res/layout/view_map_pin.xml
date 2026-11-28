@@ -1,35 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma: Mapa / Pin de precio (Normal y Seleccionado). Solo el precio: el nombre va en la tarjeta.
+<!-- Figma: Mapa / Pin de precio (518:2372), Normal y Seleccionado: casita y precio corto ($1,2 M · $850 mil) con
+     punta que señala la casa. El nombre y el precio completo van en la tarjeta al seleccionarlo.
      No se muestra en pantalla: MarcadoresMapa lo dibuja a un bitmap para el marcador de Google Maps.
-     El relleno deja sitio a la sombra del precio. -->
+     El relleno deja sitio a la sombra. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:paddingHorizontal="8dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="4dp">
+    android:paddingTop="@dimen/spacing_xs"
+    android:paddingBottom="@dimen/spacing_xs">
 
-    <!-- Precio mensual (342:2995) -->
-    <TextView
-        android:id="@+id/tv_chip"
+    <LinearLayout
+        android:id="@+id/chip"
         android:layout_width="wrap_content"
-        android:layout_height="32dp"
+        android:layout_height="wrap_content"
         android:background="@drawable/bg_map_pin_chip"
-        android:gravity="center"
-        android:letterSpacing="0.007"
-        android:paddingHorizontal="@dimen/spacing_sm"
-        android:textAppearance="@style/TextAppearance.Miarriendo.BodySmall.Medium"
-        android:textColor="@color/brand_on_container"
-        tools:text="$1.200.000" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/spacing_xs"
+        android:paddingVertical="@dimen/spacing_xs">
 
-    <!-- Punta del pin (342:2999) -->
+        <ImageView
+            android:id="@+id/iv_house"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_casita"
+            app:tint="@color/brand_primary" />
+
+        <TextView
+            android:id="@+id/tv_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:textAppearance="@style/TextAppearance.Miarriendo.Caption"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            tools:text="$1,2 M" />
+    </LinearLayout>
+
+    <!-- Punta del pin (683:5877), 14 × 8 -->
     <ImageView
         android:id="@+id/iv_tip"
-        android:layout_width="12dp"
-        android:layout_height="7dp"
+        android:layout_width="14dp"
+        android:layout_height="8dp"
+        android:layout_marginTop="-1dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_pin_tip" />
 </LinearLayout>

@@ -73,7 +73,7 @@ const db = getDatabase(app);
       descripcion: 'Propiedad de prueba para probar solicitudes, cuotas y pagos con Nequi en el sandbox.', tipo: 'Apartamento',
       ciudad: 'Valledupar, Cesar', barrio: 'Centro', direccion: 'Cra. 9 #16-40', lat: 10.4631, lng: -73.2532,
       habitaciones: 2, banos: 1, area: 60, precio: 450000, comodidades: [], numFotos: 0,
-      duracionMeses: 12, deposito: 0, disponibilidad: 'inmediata', clausulas: '', diaDePago: 5, inquilinoDesde: 0, creadoEn: Date.now(),
+      duracionMeses: 12, disponibilidad: 'inmediata', clausulas: '', diaDePago: 5, inquilinoDesde: 0, creadoEn: Date.now(),
     });
     console.log(`propiedad: creada (${ref.key})`);
   }

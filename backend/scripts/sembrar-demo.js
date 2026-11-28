@@ -93,7 +93,6 @@ function propiedades(ahora) {
         comodidades,
         numFotos: 0,
         duracionMeses: 12,
-        deposito: 0,
         disponibilidad: 'inmediata',
         clausulas: 'Contrato de arrendamiento de vivienda urbana según la Ley 820 de 2003.',
         diaDePago: 5,

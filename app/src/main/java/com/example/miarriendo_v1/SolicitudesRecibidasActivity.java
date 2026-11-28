@@ -1,5 +1,6 @@
 package com.example.miarriendo_v1;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -36,7 +37,7 @@ import java.util.Set;
 public class SolicitudesRecibidasActivity extends AppCompatActivity {
 
     private LinearLayout listRequests;
-    private TextView tvEmpty;
+    private View tvEmpty;
     private View loading;
 
     private Query consulta;
@@ -45,6 +46,7 @@ public class SolicitudesRecibidasActivity extends AppCompatActivity {
     private List<SolicitudArriendo> pendientes = new ArrayList<>();
     /** Solicitudes con una respuesta en camino: sus botones quedan apagados hasta que termine. */
     private final Set<String> respondiendo = new HashSet<>();
+    private final Set<String> aceptando = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +59,12 @@ public class SolicitudesRecibidasActivity extends AppCompatActivity {
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         listRequests = findViewById(R.id.list_requests);
         tvEmpty = findViewById(R.id.tv_empty);
+        EstadoVacio.llenar(tvEmpty, R.drawable.ic_inbox, R.string.empty_requests_title, R.string.empty_requests_text);
+        EstadoVacio.accion(tvEmpty, R.string.empty_requests_action, v -> {
+            startActivity(new Intent(this, InicioActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+        });
         loading = findViewById(R.id.loading);
 
         FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
@@ -142,10 +150,14 @@ public class SolicitudesRecibidasActivity extends AppCompatActivity {
         boolean libre = !respondiendo.contains(s.id);
         View aceptar = tarjeta.findViewById(R.id.btn_accept);
         View rechazar = tarjeta.findViewById(R.id.btn_reject);
-        aceptar.setEnabled(libre);
+        boolean enCurso = aceptando.contains(s.id);
+        // Estado=Cargando: sigue en morado y dice "Aceptando…"; Rechazar queda desactivado.
+        aceptar.setEnabled(libre || enCurso);
         rechazar.setEnabled(libre);
+        ((TextView) aceptar).setText(enCurso ? R.string.received_accepting : R.string.received_accept);
         aceptar.setOnClickListener(v -> confirmarAceptar(s));
         rechazar.setOnClickListener(v -> confirmarRechazo(s));
+        aceptar.setClickable(libre);
     }
 
     private String nombreDe(SolicitudArriendo s) {
@@ -162,19 +174,26 @@ public class SolicitudesRecibidasActivity extends AppCompatActivity {
     }
 
     private void aceptar(SolicitudArriendo s) {
+        aceptando.add(s.id);
         respondiendo.add(s.id);
         mostrar();
         ApiBackend.post(this, "/api/solicitudes/" + s.id + "/aceptar", new JSONObject(), new ApiBackend.Respuesta() {
             @Override
             public void ok(JSONObject datos) {
+                aceptando.remove(s.id);
                 respondiendo.remove(s.id);
                 if (!isDestroyed()) {
-                    Toast.makeText(SolicitudesRecibidasActivity.this, R.string.received_accepted_done, Toast.LENGTH_SHORT).show();
+                    mostrar();
+                    Avisos.mostrar(SolicitudesRecibidasActivity.this,
+                            getString(R.string.snackbar_rental_active, nombreDe(s)), R.string.snackbar_view,
+                            a -> a.startActivity(new Intent(a, PropiedadDetalleActivity.class)
+                                    .putExtra(PropiedadDetalleActivity.EXTRA_PROPIEDAD_ID, s.propiedadId)));
                 }
             }
 
             @Override
             public void error(int estado, String mensaje) {
+                aceptando.remove(s.id);
                 respondiendo.remove(s.id);
                 if (!isDestroyed()) {
                     mostrar();
